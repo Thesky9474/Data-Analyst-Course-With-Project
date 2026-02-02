@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 3: Financial Performance Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #059669; --secondary: #10b981; --accent: #fbbf24; --success: #10b981; --danger: #ef4444; --dark: #1e1e2e; --light: #f8fafc; --code-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e); min-height: 100vh; color: var(--light); line-height: 1.7; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        
+        .header { text-align: center; padding: 50px 20px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 20px; margin-bottom: 40px; }
+        .header h1 { font-size: 2.5rem; margin-bottom: 15px; }
+        .header p { font-size: 1.2rem; opacity: 0.9; }
+        .badge { display: inline-block; background: var(--accent); color: #000; padding: 5px 15px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; margin: 10px 5px; }
+        
+        .home-btn { position: fixed; top: 20px; left: 20px; background: var(--primary); color: #fff; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: 600; z-index: 100; }
+        
+        .section { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 30px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1); }
+        .section h2 { color: var(--accent); font-size: 1.6rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary); }
+        .section h3 { color: var(--primary); font-size: 1.3rem; margin: 25px 0 15px; }
+        .section p { margin-bottom: 15px; }
+        .section ul, .section ol { margin-left: 25px; margin-bottom: 15px; }
+        .section li { margin-bottom: 8px; }
+        
+        .code-box { background: var(--code-bg); border-radius: 10px; padding: 20px; margin: 15px 0; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.9rem; line-height: 1.5; overflow-x: auto; position: relative; border-left: 4px solid var(--primary); }
+        .code-box::before { content: attr(data-lang); position: absolute; top: 8px; right: 15px; font-size: 0.7rem; color: #888; text-transform: uppercase; font-family: 'Segoe UI', sans-serif; }
+        .code-box code { color: #f8f8f2; white-space: pre; display: block; }
+        .keyword { color: #ff79c6; }
+        .function { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; }
+        .number { color: #bd93f9; }
+        .field { color: #50fa7b; }
+        
+        .pro-tip { background: linear-gradient(135deg, #065f46, #047857); border-left: 4px solid var(--success); padding: 15px 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .pro-tip::before { content: "💡 PRO TIP"; display: block; font-weight: bold; color: #34d399; margin-bottom: 8px; }
+        
+        .insider { background: linear-gradient(135deg, #1e3a5f, #1e40af); border: 2px solid #3b82f6; padding: 15px 20px; border-radius: 10px; margin: 20px 0; }
+        .insider::before { content: "🔥 INSIDER SECRET"; display: block; font-weight: bold; color: #60a5fa; margin-bottom: 8px; }
+        
+        .warning { background: linear-gradient(135deg, #78350f, #92400e); border: 2px solid #f59e0b; padding: 15px 20px; border-radius: 10px; margin: 20px 0; }
+        .warning::before { content: "⚠️ COMMON MISTAKE"; display: block; font-weight: bold; color: #fbbf24; margin-bottom: 8px; }
+        
+        .task-box { background: linear-gradient(135deg, #1f2937, #374151); border-radius: 10px; padding: 20px; margin: 20px 0; border-left: 4px solid var(--accent); }
+        .task-box h4 { color: var(--accent); margin-bottom: 10px; }
+        .task-box .difficulty { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; margin-left: 10px; }
+        .task-box .easy { background: #10b981; color: #fff; }
+        .task-box .medium { background: #f59e0b; color: #000; }
+        .task-box .hard { background: #ef4444; color: #fff; }
+        
+        .dataset-link { display: inline-block; background: var(--primary); color: #fff; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 10px 5px 10px 0; transition: all 0.3s; }
+        .dataset-link:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(5, 150, 105, 0.3); }
+        
+        .schema-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.9rem; }
+        .schema-table th, .schema-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .schema-table th { background: rgba(5, 150, 105, 0.3); color: var(--accent); }
+        .schema-table tr:hover { background: rgba(255,255,255,0.05); }
+        
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 20px 0; }
+        .kpi-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 20px; border-radius: 10px; text-align: center; }
+        .kpi-card .value { font-size: 1.8rem; font-weight: bold; }
+        .kpi-card .label { font-size: 0.85rem; opacity: 0.9; }
+        .kpi-card.profit { background: linear-gradient(135deg, #059669, #10b981); }
+        .kpi-card.loss { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        
+        .toc { background: rgba(5, 150, 105, 0.1); border-radius: 10px; padding: 20px; margin-bottom: 30px; }
+        .toc h3 { margin-bottom: 15px; color: var(--primary); }
+        .toc a { color: var(--light); text-decoration: none; display: block; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .toc a:hover { color: var(--accent); }
+        
+        .financial-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .financial-table th { background: rgba(5, 150, 105, 0.3); padding: 12px; text-align: right; color: var(--accent); }
+        .financial-table th:first-child { text-align: left; }
+        .financial-table td { padding: 10px 12px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .financial-table td:first-child { text-align: left; font-weight: 600; }
+        .financial-table .total { background: rgba(5, 150, 105, 0.2); font-weight: bold; }
+        .financial-table .positive { color: #10b981; }
+        .financial-table .negative { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← Back to Course</a>
+    
+    <div class="container">
+        <div class="header">
+            <h1>💰 Financial Performance Dashboard</h1>
+            <p>Build a CFO-Ready P&L Analysis & Financial Reporting Solution</p>
+            <div>
+                <span class="badge">SQL</span>
+                <span class="badge">Power BI</span>
+                <span class="badge">DAX</span>
+                <span class="badge">Excel</span>
+            </div>
+        </div>
+        
+        <!-- Table of Contents -->
+        <div class="toc">
+            <h3>📋 Table of Contents</h3>
+            <a href="#overview">1. Project Overview</a>
+            <a href="#dataset">2. Dataset & Schema</a>
+            <a href="#task1">3. Task 1: Data Modeling</a>
+            <a href="#task2">4. Task 2: P&L Statement</a>
+            <a href="#task3">5. Task 3: Budget vs Actual Analysis</a>
+            <a href="#task4">6. Task 4: Trend Analysis & Forecasting</a>
+            <a href="#task5">7. Task 5: KPI Development</a>
+            <a href="#task6">8. Task 6: Executive Dashboard</a>
+            <a href="#insights">9. Financial Insights & Reporting</a>
+        </div>
+        
+        <!-- Overview -->
+        <div class="section" id="overview">
+            <h2>1. Project Overview</h2>
+            <p><strong>Business Context:</strong> You're hired as a Financial Analyst at a growing SaaS company. The CFO needs a comprehensive financial dashboard to present to the board. Your job is to build P&L reporting, variance analysis, and forward-looking metrics.</p>
+            
+            <h3>Business Questions to Answer:</h3>
+            <ol>
+                <li>What is our revenue/profit trend over time?</li>
+                <li>How are we performing against budget?</li>
+                <li>Which cost categories are over/under budget?</li>
+                <li>What is our month-over-month and year-over-year growth?</li>
+                <li>What are the key financial health indicators?</li>
+            </ol>
+            
+            <h3>Expected Deliverables:</h3>
+            <ul>
+                <li>Star schema data model for financial reporting</li>
+                <li>Income Statement (P&L) with drill-down capability</li>
+                <li>Budget vs. Actual variance analysis</li>
+                <li>12-month rolling forecast</li>
+                <li>Executive-ready Power BI dashboard</li>
+            </ul>
+            
+            <div class="kpi-grid">
+                <div class="kpi-card profit"><div class="value">$12.5M</div><div class="label">Annual Revenue</div></div>
+                <div class="kpi-card"><div class="value">28%</div><div class="label">Revenue Growth</div></div>
+                <div class="kpi-card profit"><div class="value">15.2%</div><div class="label">Net Margin</div></div>
+                <div class="kpi-card"><div class="value">$1.9M</div><div class="label">Net Income</div></div>
+            </div>
+        </div>
+        
+        <!-- Dataset -->
+        <div class="section" id="dataset">
+            <h2>2. Dataset & Schema</h2>
+            
+            <h3>📥 Download Dataset</h3>
+            <p>We'll use a <strong>sample financial dataset</strong> that mimics real corporate finance data. You can also generate similar data using the Python script below.</p>
+            
+            <a href="https://www.kaggle.com/datasets/atharvaarya25/financials" class="dataset-link" target="_blank">📊 Kaggle - Financial Sample</a>
+            <a href="https://learn.microsoft.com/en-us/power-bi/create-reports/sample-financial-download" class="dataset-link" target="_blank">📈 Microsoft Financial Sample</a>
+            
+            <h3>Star Schema Design</h3>
+            <table class="schema-table">
+                <tr><th>Table</th><th>Type</th><th>Key Columns</th></tr>
+                <tr><td>FactFinancials</td><td>Fact</td><td>Date, AccountID, Amount, Budget, Actual</td></tr>
+                <tr><td>DimAccount</td><td>Dimension</td><td>AccountID, AccountName, Category, Type (Revenue/Expense)</td></tr>
+                <tr><td>DimDate</td><td>Dimension</td><td>Date, Year, Quarter, Month, MonthName, FiscalYear</td></tr>
+                <tr><td>DimDepartment</td><td>Dimension</td><td>DeptID, DeptName, CostCenter</td></tr>
+                <tr><td>DimScenario</td><td>Dimension</td><td>ScenarioID, ScenarioName (Actual, Budget, Forecast)</td></tr>
+            </table>
+            
+            <div class="insider">
+                <p><strong>Industry Standard:</strong> Finance teams use the star schema for ALL financial reporting. The Scenario dimension is critical - it lets you compare Actual vs Budget vs Forecast in one data model.</p>
+            </div>
+            
+            <h3>Generate Sample Data (Python)</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">from</span> datetime <span class="keyword">import</span> datetime, timedelta
+
+<span class="comment"># Generate Date Dimension</span>
+dates = pd.<span class="function">date_range</span>(start=<span class="string">'2022-01-01'</span>, end=<span class="string">'2024-12-31'</span>, freq=<span class="string">'MS'</span>)
+dim_date = pd.<span class="function">DataFrame</span>({
+    <span class="string">'Date'</span>: dates,
+    <span class="string">'Year'</span>: dates.year,
+    <span class="string">'Quarter'</span>: dates.quarter,
+    <span class="string">'Month'</span>: dates.month,
+    <span class="string">'MonthName'</span>: dates.strftime(<span class="string">'%B'</span>),
+    <span class="string">'FiscalYear'</span>: np.<span class="function">where</span>(dates.month >= <span class="number">7</span>, dates.year + <span class="number">1</span>, dates.year)
+})
+
+<span class="comment"># Generate Account Dimension (Chart of Accounts)</span>
+accounts = [
+    (<span class="number">1001</span>, <span class="string">'Product Revenue'</span>, <span class="string">'Revenue'</span>, <span class="string">'Revenue'</span>),
+    (<span class="number">1002</span>, <span class="string">'Service Revenue'</span>, <span class="string">'Revenue'</span>, <span class="string">'Revenue'</span>),
+    (<span class="number">1003</span>, <span class="string">'Subscription Revenue'</span>, <span class="string">'Revenue'</span>, <span class="string">'Revenue'</span>),
+    (<span class="number">2001</span>, <span class="string">'Cost of Goods Sold'</span>, <span class="string">'COGS'</span>, <span class="string">'Expense'</span>),
+    (<span class="number">3001</span>, <span class="string">'Salaries & Wages'</span>, <span class="string">'OpEx'</span>, <span class="string">'Expense'</span>),
+    (<span class="number">3002</span>, <span class="string">'Marketing'</span>, <span class="string">'OpEx'</span>, <span class="string">'Expense'</span>),
+    (<span class="number">3003</span>, <span class="string">'R&D'</span>, <span class="string">'OpEx'</span>, <span class="string">'Expense'</span>),
+    (<span class="number">3004</span>, <span class="string">'G&A'</span>, <span class="string">'OpEx'</span>, <span class="string">'Expense'</span>),
+    (<span class="number">4001</span>, <span class="string">'Interest Expense'</span>, <span class="string">'Other'</span>, <span class="string">'Expense'</span>),
+    (<span class="number">4002</span>, <span class="string">'Tax Expense'</span>, <span class="string">'Tax'</span>, <span class="string">'Expense'</span>),
+]
+dim_account = pd.<span class="function">DataFrame</span>(accounts, columns=[<span class="string">'AccountID'</span>, <span class="string">'AccountName'</span>, <span class="string">'Category'</span>, <span class="string">'Type'</span>])
+
+<span class="comment"># Generate Fact Table with realistic patterns</span>
+np.random.<span class="function">seed</span>(<span class="number">42</span>)
+fact_data = []
+
+<span class="keyword">for</span> date <span class="keyword">in</span> dates:
+    year_growth = <span class="number">1</span> + (date.year - <span class="number">2022</span>) * <span class="number">0.25</span>  <span class="comment"># 25% YoY growth</span>
+    seasonality = <span class="number">1</span> + <span class="number">0.1</span> * np.<span class="function">sin</span>(<span class="number">2</span> * np.pi * date.month / <span class="number">12</span>)  <span class="comment"># Seasonal pattern</span>
+    
+    <span class="keyword">for</span> acc <span class="keyword">in</span> accounts:
+        base = {
+            <span class="number">1001</span>: <span class="number">500000</span>, <span class="number">1002</span>: <span class="number">200000</span>, <span class="number">1003</span>: <span class="number">350000</span>,
+            <span class="number">2001</span>: <span class="number">250000</span>, <span class="number">3001</span>: <span class="number">300000</span>, <span class="number">3002</span>: <span class="number">80000</span>,
+            <span class="number">3003</span>: <span class="number">120000</span>, <span class="number">3004</span>: <span class="number">60000</span>, <span class="number">4001</span>: <span class="number">15000</span>, <span class="number">4002</span>: <span class="number">40000</span>
+        }[acc[<span class="number">0</span>]]
+        
+        actual = base * year_growth * seasonality * np.random.<span class="function">uniform</span>(<span class="number">0.9</span>, <span class="number">1.1</span>)
+        budget = base * year_growth * <span class="number">1.05</span>  <span class="comment"># Budget 5% higher target</span>
+        
+        fact_data.<span class="function">append</span>({
+            <span class="string">'Date'</span>: date,
+            <span class="string">'AccountID'</span>: acc[<span class="number">0</span>],
+            <span class="string">'Actual'</span>: <span class="function">round</span>(actual, <span class="number">2</span>),
+            <span class="string">'Budget'</span>: <span class="function">round</span>(budget, <span class="number">2</span>)
+        })
+
+fact_financials = pd.<span class="function">DataFrame</span>(fact_data)
+
+<span class="comment"># Save to CSV</span>
+dim_date.<span class="function">to_csv</span>(<span class="string">'DimDate.csv'</span>, index=<span class="keyword">False</span>)
+dim_account.<span class="function">to_csv</span>(<span class="string">'DimAccount.csv'</span>, index=<span class="keyword">False</span>)
+fact_financials.<span class="function">to_csv</span>(<span class="string">'FactFinancials.csv'</span>, index=<span class="keyword">False</span>)</code>
+            </div>
+        </div>
+        
+        <!-- Task 1: Data Modeling -->
+        <div class="section" id="task1">
+            <h2>3. Task 1: Data Modeling</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Build a star schema data model in Power BI with proper relationships.</p>
+            </div>
+            
+            <h3>Power BI Data Model Setup</h3>
+            <ol>
+                <li>Import all dimension and fact tables</li>
+                <li>Create relationships (1:Many from Dim to Fact)</li>
+                <li>Mark DimDate as Date Table</li>
+                <li>Create calculation groups for time intelligence</li>
+            </ol>
+            
+            <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Mark Date Table</span>
+<span class="comment">// In Power BI: Select DimDate > Mark as Date Table > Date column</span>
+
+<span class="comment">// Verify relationships are set correctly:</span>
+<span class="comment">// DimDate[Date] --> FactFinancials[Date] (1:Many)</span>
+<span class="comment">// DimAccount[AccountID] --> FactFinancials[AccountID] (1:Many)</span>
+
+<span class="comment">// Create hierarchy in DimDate:</span>
+<span class="comment">// Year > Quarter > Month</span>
+
+<span class="comment">// Create hierarchy in DimAccount:</span>
+<span class="comment">// Type > Category > AccountName</span></code>
+            </div>
+            
+            <div class="pro-tip">
+                <p><strong>Best Practice:</strong> Always create a separate Date table instead of using the date from your fact table. This enables time intelligence functions and cross-table filtering.</p>
+            </div>
+        </div>
+        
+        <!-- Task 2: P&L Statement -->
+        <div class="section" id="task2">
+            <h2>4. Task 2: P&L Statement</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Create a dynamic Income Statement (P&L) with DAX calculations.</p>
+            </div>
+            
+            <h3>Sample P&L Structure</h3>
+            <table class="financial-table">
+                <tr><th>Line Item</th><th>Q1 2024</th><th>Q2 2024</th><th>YTD</th></tr>
+                <tr><td>Product Revenue</td><td class="positive">$1,850,000</td><td class="positive">$1,920,000</td><td class="positive">$3,770,000</td></tr>
+                <tr><td>Service Revenue</td><td class="positive">$720,000</td><td class="positive">$780,000</td><td class="positive">$1,500,000</td></tr>
+                <tr><td>Subscription Revenue</td><td class="positive">$1,250,000</td><td class="positive">$1,380,000</td><td class="positive">$2,630,000</td></tr>
+                <tr class="total"><td><strong>Total Revenue</strong></td><td>$3,820,000</td><td>$4,080,000</td><td>$7,900,000</td></tr>
+                <tr><td>Cost of Goods Sold</td><td class="negative">($950,000)</td><td class="negative">($1,020,000)</td><td class="negative">($1,970,000)</td></tr>
+                <tr class="total"><td><strong>Gross Profit</strong></td><td>$2,870,000</td><td>$3,060,000</td><td>$5,930,000</td></tr>
+                <tr><td>Salaries & Wages</td><td class="negative">($1,100,000)</td><td class="negative">($1,150,000)</td><td class="negative">($2,250,000)</td></tr>
+                <tr><td>Marketing</td><td class="negative">($290,000)</td><td class="negative">($310,000)</td><td class="negative">($600,000)</td></tr>
+                <tr><td>R&D</td><td class="negative">($440,000)</td><td class="negative">($460,000)</td><td class="negative">($900,000)</td></tr>
+                <tr><td>G&A</td><td class="negative">($220,000)</td><td class="negative">($230,000)</td><td class="negative">($450,000)</td></tr>
+                <tr class="total"><td><strong>Operating Income</strong></td><td>$820,000</td><td>$910,000</td><td>$1,730,000</td></tr>
+                <tr><td>Interest Expense</td><td class="negative">($55,000)</td><td class="negative">($55,000)</td><td class="negative">($110,000)</td></tr>
+                <tr><td>Tax Expense</td><td class="negative">($153,000)</td><td class="negative">($171,000)</td><td class="negative">($324,000)</td></tr>
+                <tr class="total"><td><strong>Net Income</strong></td><td class="positive">$612,000</td><td class="positive">$684,000</td><td class="positive">$1,296,000</td></tr>
+            </table>
+            
+            <h3>Core DAX Measures</h3>
+            <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Total Revenue</span>
+Total Revenue = 
+<span class="function">CALCULATE</span>(
+    <span class="function">SUM</span>( FactFinancials[Actual] ),
+    DimAccount[Type] = <span class="string">"Revenue"</span>
+)
+
+<span class="comment">// Total Expenses</span>
+Total Expenses = 
+<span class="function">CALCULATE</span>(
+    <span class="function">SUM</span>( FactFinancials[Actual] ),
+    DimAccount[Type] = <span class="string">"Expense"</span>
+)
+
+<span class="comment">// Gross Profit</span>
+Gross Profit = 
+[Total Revenue] - <span class="function">CALCULATE</span>(
+    <span class="function">SUM</span>( FactFinancials[Actual] ),
+    DimAccount[Category] = <span class="string">"COGS"</span>
+)
+
+<span class="comment">// Gross Margin %</span>
+Gross Margin % = <span class="function">DIVIDE</span>( [Gross Profit], [Total Revenue] )
+
+<span class="comment">// Operating Expenses</span>
+Operating Expenses = 
+<span class="function">CALCULATE</span>(
+    <span class="function">SUM</span>( FactFinancials[Actual] ),
+    DimAccount[Category] = <span class="string">"OpEx"</span>
+)
+
+<span class="comment">// Operating Income (EBIT)</span>
+Operating Income = [Gross Profit] - [Operating Expenses]
+
+<span class="comment">// Net Income</span>
+Net Income = [Total Revenue] - [Total Expenses]
+
+<span class="comment">// Net Margin %</span>
+Net Margin % = <span class="function">DIVIDE</span>( [Net Income], [Total Revenue] )</code>
+            </div>
+            
+            <div class="insider">
+                <p><strong>CFO Favorite:</strong> Use EBITDA (Earnings Before Interest, Taxes, Depreciation, Amortization) for comparing companies. It strips out financing and accounting decisions to show core operating performance.</p>
+            </div>
+        </div>
+        
+        <!-- Task 3: Budget vs Actual -->
+        <div class="section" id="task3">
+            <h2>5. Task 3: Budget vs Actual Analysis</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Calculate variances between budget and actual, and identify problem areas.</p>
+            </div>
+            
+            <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Actual Amount</span>
+Actual = <span class="function">SUM</span>( FactFinancials[Actual] )
+
+<span class="comment">// Budget Amount</span>
+Budget = <span class="function">SUM</span>( FactFinancials[Budget] )
+
+<span class="comment">// Variance (Actual - Budget)</span>
+Variance = [Actual] - [Budget]
+
+<span class="comment">// Variance % (with proper handling of Revenue vs Expense)</span>
+Variance % = 
+<span class="keyword">VAR</span> CurrentType = <span class="function">SELECTEDVALUE</span>( DimAccount[Type] )
+<span class="keyword">VAR</span> VarPct = <span class="function">DIVIDE</span>( [Variance], [Budget] )
+<span class="keyword">RETURN</span>
+<span class="keyword">IF</span>( CurrentType = <span class="string">"Revenue"</span>, VarPct, -VarPct )
+<span class="comment">// For Revenue: positive variance is good</span>
+<span class="comment">// For Expense: negative variance (under budget) is good</span>
+
+<span class="comment">// Variance with Color-Coding Logic</span>
+Variance Color = 
+<span class="keyword">VAR</span> VarPct = [Variance %]
+<span class="keyword">RETURN</span>
+<span class="keyword">SWITCH</span>(
+    <span class="keyword">TRUE</span>(),
+    VarPct >= <span class="number">0.05</span>, <span class="string">"Green"</span>,     <span class="comment">// 5%+ favorable</span>
+    VarPct >= <span class="number">0</span>, <span class="string">"LightGreen"</span>,     <span class="comment">// On track</span>
+    VarPct >= -<span class="number">0.05</span>, <span class="string">"Yellow"</span>,    <span class="comment">// Slight miss</span>
+    <span class="string">"Red"</span>                          <span class="comment">// 5%+ unfavorable</span>
+)
+
+<span class="comment">// YTD Variance</span>
+YTD Variance = 
+<span class="function">CALCULATE</span>( [Variance], <span class="function">DATESYTD</span>( DimDate[Date] ) )</code>
+            </div>
+            
+            <h3>SQL Variance Report</h3>
+            <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Budget vs Actual by Account</span>
+<span class="keyword">SELECT</span>
+    a.Category,
+    a.AccountName,
+    <span class="function">SUM</span>(f.Actual) <span class="keyword">AS</span> Actual,
+    <span class="function">SUM</span>(f.Budget) <span class="keyword">AS</span> Budget,
+    <span class="function">SUM</span>(f.Actual) - <span class="function">SUM</span>(f.Budget) <span class="keyword">AS</span> Variance,
+    <span class="function">ROUND</span>((<span class="function">SUM</span>(f.Actual) - <span class="function">SUM</span>(f.Budget)) / <span class="function">NULLIF</span>(<span class="function">SUM</span>(f.Budget), <span class="number">0</span>) * <span class="number">100</span>, <span class="number">2</span>) <span class="keyword">AS</span> Variance_Pct
+<span class="keyword">FROM</span> FactFinancials f
+<span class="keyword">JOIN</span> DimAccount a <span class="keyword">ON</span> f.AccountID = a.AccountID
+<span class="keyword">JOIN</span> DimDate d <span class="keyword">ON</span> f.Date = d.Date
+<span class="keyword">WHERE</span> d.Year = <span class="number">2024</span>
+<span class="keyword">GROUP BY</span> a.Category, a.AccountName
+<span class="keyword">ORDER BY</span> <span class="function">ABS</span>(Variance) <span class="keyword">DESC</span>;
+
+<span class="comment">-- Identify accounts with largest misses</span>
+<span class="keyword">SELECT</span>
+    d.MonthName,
+    a.AccountName,
+    f.Budget,
+    f.Actual,
+    f.Actual - f.Budget <span class="keyword">AS</span> Variance
+<span class="keyword">FROM</span> FactFinancials f
+<span class="keyword">JOIN</span> DimAccount a <span class="keyword">ON</span> f.AccountID = a.AccountID
+<span class="keyword">JOIN</span> DimDate d <span class="keyword">ON</span> f.Date = d.Date
+<span class="keyword">WHERE</span> <span class="function">ABS</span>(f.Actual - f.Budget) / <span class="function">NULLIF</span>(f.Budget, <span class="number">0</span>) > <span class="number">0.10</span>
+<span class="keyword">ORDER BY</span> <span class="function">ABS</span>(f.Actual - f.Budget) <span class="keyword">DESC</span>;</code>
+            </div>
+            
+            <div class="warning">
+                <p><strong>Finance trap:</strong> A "positive" variance isn't always good! For expenses, coming in UNDER budget is favorable (negative variance). Always flip the sign for expense accounts.</p>
+            </div>
+        </div>
+        
+        <!-- Task 4: Trend Analysis -->
+        <div class="section" id="task4">
+            <h2>6. Task 4: Trend Analysis & Forecasting</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty hard">Hard</span></h4>
+                <p>Create time intelligence measures and simple forecasting models.</p>
+            </div>
+            
+            <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Month-over-Month Growth</span>
+MoM Growth = 
+<span class="keyword">VAR</span> CurrentMonth = [Total Revenue]
+<span class="keyword">VAR</span> PrevMonth = <span class="function">CALCULATE</span>( [Total Revenue], <span class="function">DATEADD</span>( DimDate[Date], -<span class="number">1</span>, <span class="keyword">MONTH</span> ) )
+<span class="keyword">RETURN</span>
+<span class="function">DIVIDE</span>( CurrentMonth - PrevMonth, PrevMonth )
+
+<span class="comment">// Year-over-Year Growth</span>
+YoY Growth = 
+<span class="keyword">VAR</span> CurrentYear = [Total Revenue]
+<span class="keyword">VAR</span> PrevYear = <span class="function">CALCULATE</span>( [Total Revenue], <span class="function">SAMEPERIODLASTYEAR</span>( DimDate[Date] ) )
+<span class="keyword">RETURN</span>
+<span class="function">DIVIDE</span>( CurrentYear - PrevYear, PrevYear )
+
+<span class="comment">// Year-to-Date Totals</span>
+Revenue YTD = <span class="function">CALCULATE</span>( [Total Revenue], <span class="function">DATESYTD</span>( DimDate[Date] ) )
+Expenses YTD = <span class="function">CALCULATE</span>( [Total Expenses], <span class="function">DATESYTD</span>( DimDate[Date] ) )
+
+<span class="comment">// Rolling 12-Month Average (for forecasting)</span>
+Revenue R12M = 
+<span class="function">CALCULATE</span>(
+    <span class="function">AVERAGE</span>( [Total Revenue] ),
+    <span class="function">DATESINPERIOD</span>( DimDate[Date], <span class="function">MAX</span>( DimDate[Date] ), -<span class="number">12</span>, <span class="keyword">MONTH</span> )
+)
+
+<span class="comment">// Simple Linear Forecast (next 3 months)</span>
+Revenue Forecast = 
+<span class="keyword">VAR</span> AvgGrowth = [MoM Growth]
+<span class="keyword">VAR</span> CurrentRev = [Total Revenue]
+<span class="keyword">RETURN</span>
+CurrentRev * (<span class="number">1</span> + AvgGrowth) * (<span class="number">1</span> + AvgGrowth) * (<span class="number">1</span> + AvgGrowth)
+<span class="comment">// Compounds 3 months forward</span>
+
+<span class="comment">// Cumulative Revenue</span>
+Cumulative Revenue = 
+<span class="function">CALCULATE</span>(
+    [Total Revenue],
+    <span class="function">FILTER</span>(
+        <span class="function">ALL</span>( DimDate ),
+        DimDate[Date] <= <span class="function">MAX</span>( DimDate[Date] )
+    )
+)</code>
+            </div>
+            
+            <h3>Python Forecasting</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="keyword">from</span> sklearn.linear_model <span class="keyword">import</span> LinearRegression
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="comment"># Prepare monthly revenue data</span>
+monthly_revenue = df.<span class="function">groupby</span>(<span class="string">'Date'</span>)[<span class="string">'Actual'</span>].<span class="function">sum</span>().<span class="function">reset_index</span>()
+monthly_revenue[<span class="string">'Month_Num'</span>] = <span class="function">range</span>(<span class="function">len</span>(monthly_revenue))
+
+<span class="comment"># Simple linear regression forecast</span>
+X = monthly_revenue[[<span class="string">'Month_Num'</span>]]
+y = monthly_revenue[<span class="string">'Actual'</span>]
+
+model = <span class="function">LinearRegression</span>()
+model.<span class="function">fit</span>(X, y)
+
+<span class="comment"># Forecast next 6 months</span>
+future_months = np.<span class="function">array</span>([[<span class="function">len</span>(monthly_revenue) + i] <span class="keyword">for</span> i <span class="keyword">in</span> <span class="function">range</span>(<span class="number">6</span>)])
+forecast = model.<span class="function">predict</span>(future_months)
+
+<span class="function">print</span>(<span class="string">"6-Month Forecast:"</span>)
+<span class="keyword">for</span> i, f <span class="keyword">in</span> <span class="function">enumerate</span>(forecast):
+    <span class="function">print</span>(<span class="string">f"Month +{i+1}: ${f:,.0f}"</span>)</code>
+            </div>
+            
+            <div class="pro-tip">
+                <p><strong>CFO Reality:</strong> Simple linear forecasts are often sufficient for board presentations. Complex ML models require more explanation than they're worth. Start simple, add complexity only if asked.</p>
+            </div>
+        </div>
+        
+        <!-- Task 5: KPIs -->
+        <div class="section" id="task5">
+            <h2>7. Task 5: KPI Development</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Create essential financial KPIs that executives care about.</p>
+            </div>
+            
+            <div class="code-box" data-lang="DAX">
+<code><span class="comment">// ═══════════════════════════════════════════</span>
+<span class="comment">// PROFITABILITY RATIOS</span>
+<span class="comment">// ═══════════════════════════════════════════</span>
+
+<span class="comment">// Gross Margin</span>
+Gross Margin = <span class="function">DIVIDE</span>( [Gross Profit], [Total Revenue] )
+
+<span class="comment">// Operating Margin</span>
+Operating Margin = <span class="function">DIVIDE</span>( [Operating Income], [Total Revenue] )
+
+<span class="comment">// Net Profit Margin</span>
+Net Margin = <span class="function">DIVIDE</span>( [Net Income], [Total Revenue] )
+
+<span class="comment">// ═══════════════════════════════════════════</span>
+<span class="comment">// GROWTH METRICS</span>
+<span class="comment">// ═══════════════════════════════════════════</span>
+
+<span class="comment">// Revenue Growth Rate</span>
+Revenue Growth = [YoY Growth]
+
+<span class="comment">// CAGR (Compound Annual Growth Rate)</span>
+CAGR = 
+<span class="keyword">VAR</span> StartValue = <span class="function">CALCULATE</span>( [Total Revenue], <span class="function">FIRSTDATE</span>( DimDate[Date] ) )
+<span class="keyword">VAR</span> EndValue = <span class="function">CALCULATE</span>( [Total Revenue], <span class="function">LASTDATE</span>( DimDate[Date] ) )
+<span class="keyword">VAR</span> Years = <span class="function">DATEDIFF</span>( <span class="function">MIN</span>( DimDate[Date] ), <span class="function">MAX</span>( DimDate[Date] ), <span class="keyword">YEAR</span> )
+<span class="keyword">RETURN</span>
+<span class="function">IF</span>( Years > <span class="number">0</span>, <span class="function">POWER</span>( <span class="function">DIVIDE</span>( EndValue, StartValue ), <span class="number">1</span> / Years ) - <span class="number">1</span>, <span class="keyword">BLANK</span>() )
+
+<span class="comment">// ═══════════════════════════════════════════</span>
+<span class="comment">// EFFICIENCY RATIOS</span>
+<span class="comment">// ═══════════════════════════════════════════</span>
+
+<span class="comment">// Operating Expense Ratio</span>
+OpEx Ratio = <span class="function">DIVIDE</span>( [Operating Expenses], [Total Revenue] )
+
+<span class="comment">// Revenue per Employee (if headcount data exists)</span>
+Revenue per Employee = <span class="function">DIVIDE</span>( [Total Revenue], [Total Headcount] )
+
+<span class="comment">// ═══════════════════════════════════════════</span>
+<span class="comment">// SaaS METRICS (Bonus for tech companies)</span>
+<span class="comment">// ═══════════════════════════════════════════</span>
+
+<span class="comment">// Monthly Recurring Revenue (MRR)</span>
+MRR = 
+<span class="function">CALCULATE</span>( 
+    <span class="function">SUM</span>( FactFinancials[Actual] ), 
+    DimAccount[AccountName] = <span class="string">"Subscription Revenue"</span> 
+)
+
+<span class="comment">// Annual Recurring Revenue (ARR)</span>
+ARR = [MRR] * <span class="number">12</span></code>
+            </div>
+            
+            <div class="insider">
+                <p><strong>Board Favorites:</strong> CFOs love these 5 KPIs: (1) Revenue Growth %, (2) Gross Margin, (3) EBITDA Margin, (4) Cash Flow, (5) Revenue per Employee. Master presenting these!</p>
+            </div>
+        </div>
+        
+        <!-- Task 6: Dashboard -->
+        <div class="section" id="task6">
+            <h2>8. Task 6: Executive Dashboard</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Build a board-ready financial dashboard in Power BI.</p>
+            </div>
+            
+            <h3>Dashboard Layout (3-Page Structure)</h3>
+            <ol>
+                <li><strong>Page 1: Executive Summary</strong>
+                    <ul>
+                        <li>KPI cards: Revenue, Net Income, Margins (with YoY comparison)</li>
+                        <li>Revenue trend line (12-month)</li>
+                        <li>P&L snapshot table</li>
+                        <li>Budget vs Actual gauge charts</li>
+                    </ul>
+                </li>
+                <li><strong>Page 2: P&L Detail</strong>
+                    <ul>
+                        <li>Full income statement matrix (expandable)</li>
+                        <li>Expense breakdown by category (waterfall chart)</li>
+                        <li>Margin trend lines</li>
+                    </ul>
+                </li>
+                <li><strong>Page 3: Variance Analysis</strong>
+                    <ul>
+                        <li>Budget vs Actual by account (conditional formatting)</li>
+                        <li>Variance drivers (bar chart)</li>
+                        <li>Drill-through to transaction detail</li>
+                    </ul>
+                </li>
+            </ol>
+            
+            <h3>Conditional Formatting for Variances</h3>
+            <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Background Color for Variance</span>
+Variance Background = 
+<span class="keyword">VAR</span> VarPct = [Variance Adjusted]
+<span class="keyword">RETURN</span>
+<span class="keyword">SWITCH</span>(
+    <span class="keyword">TRUE</span>(),
+    VarPct >= <span class="number">0.05</span>, <span class="string">"#10B981"</span>,    <span class="comment">// Green - 5%+ favorable</span>
+    VarPct >= <span class="number">0</span>, <span class="string">"#6EE7B7"</span>,       <span class="comment">// Light green - on track</span>
+    VarPct >= -<span class="number">0.03</span>, <span class="string">"#FCD34D"</span>,   <span class="comment">// Yellow - minor miss</span>
+    VarPct >= -<span class="number">0.10</span>, <span class="string">"#F97316"</span>,   <span class="comment">// Orange - concerning</span>
+    <span class="string">"#EF4444"</span>                       <span class="comment">// Red - critical</span>
+)
+
+<span class="comment">// Sparkline calculation for trend</span>
+Revenue Sparkline = 
+<span class="function">CONCATENATEX</span>(
+    <span class="function">TOPN</span>( <span class="number">12</span>, DimDate, DimDate[Date], <span class="keyword">DESC</span> ),
+    <span class="function">FORMAT</span>( [Total Revenue], <span class="string">"0"</span> ),
+    <span class="string">","</span>
+)</code>
+            </div>
+            
+            <div class="pro-tip">
+                <p><strong>Design tip:</strong> Use a red-amber-green traffic light system but keep it subtle. Too many bright colors look unprofessional. Use muted tones and only highlight critical variances.</p>
+            </div>
+        </div>
+        
+        <!-- Insights -->
+        <div class="section" id="insights">
+            <h2>9. Financial Insights & Reporting</h2>
+            
+            <h3>📊 Key Takeaways</h3>
+            <ol>
+                <li><strong>Revenue Growth:</strong> 28% YoY growth, driven by subscription revenue (+35%)</li>
+                <li><strong>Gross Margin:</strong> Stable at 75%, in line with SaaS benchmarks</li>
+                <li><strong>OpEx Control:</strong> Marketing spend 8% under budget</li>
+                <li><strong>Risk Area:</strong> R&D costs trending 12% over budget</li>
+                <li><strong>Net Margin:</strong> Improved from 12% to 15.2% YoY</li>
+            </ol>
+            
+            <h3>💡 Board Presentation Tips</h3>
+            <ol>
+                <li><strong>Lead with the headline:</strong> "Revenue up 28%, margin expanded 3 points"</li>
+                <li><strong>Tell the story:</strong> Don't just show numbers - explain the "why"</li>
+                <li><strong>Highlight variance exceptions:</strong> Focus on material misses only</li>
+                <li><strong>End with outlook:</strong> Show forecast and confidence level</li>
+            </ol>
+            
+            <div class="kpi-grid">
+                <div class="kpi-card profit"><div class="value">28%</div><div class="label">Revenue Growth</div></div>
+                <div class="kpi-card"><div class="value">75%</div><div class="label">Gross Margin</div></div>
+                <div class="kpi-card profit"><div class="value">15.2%</div><div class="label">Net Margin</div></div>
+                <div class="kpi-card"><div class="value">98%</div><div class="label">Budget Attainment</div></div>
+            </div>
+            
+            <div class="insider">
+                <p><strong>Career tip:</strong> Financial analysts who can present to executives advance faster. Practice summarizing complex analysis into 3 bullet points. CFOs don't have time for long explanations!</p>
+            </div>
+            
+            <h3>Sample Executive Summary</h3>
+            <div class="pro-tip">
+                <p><strong>Example email to CFO:</strong><br><br>
+                "Q2 2024 Financial Highlights:<br>
+                ✅ Revenue: $4.08M (+28% YoY), exceeding forecast by 3%<br>
+                ✅ Net Income: $684K, margin improved to 16.8%<br>
+                ⚠️ R&D spend 12% over budget - need to review contractor costs<br><br>
+                Full dashboard attached. Happy to discuss."</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

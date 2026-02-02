@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 7: Python for Data Analysis - Enhanced</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #306998; --secondary: #ffd43b; --accent: #ff8c00; --text: #333; --light: #f8fafc; --code-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a2e; overflow: hidden; }
+        .presentation { width: 100vw; height: 100vh; position: relative; }
+        .slide { position: absolute; width: 100%; height: 100%; display: none; padding: 50px; opacity: 0; transition: opacity 0.5s ease; overflow-y: auto; }
+        .slide.active { display: flex; flex-direction: column; opacity: 1; }
+        .slide-title { background: linear-gradient(135deg, #306998, #4b8bbe); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-section { background: var(--light); justify-content: center; }
+        .slide-content { background: var(--light); }
+        .slide-title h1 { font-size: 3rem; margin-bottom: 20px; }
+        .slide-title p { font-size: 1.4rem; opacity: 0.9; }
+        .slide-section h2 { font-size: 2.8rem; color: #306998; padding-left: 40px; border-left: 8px solid var(--secondary); }
+        .slide-content .header { background: #306998; color: #fff; padding: 20px 40px; margin: -50px -50px 25px -50px; }
+        .slide-content .header h2 { font-size: 1.8rem; }
+        .slide-content .content { flex: 1; padding: 0 10px; }
+        .slide-content ul { list-style: none; }
+        .slide-content li { font-size: 1.25rem; padding: 10px 0; border-bottom: 1px solid #e0e0e0; color: var(--text); }
+        .slide-content li:last-child { border-bottom: none; }
+        .slide-content li::before { content: "▸"; color: #306998; margin-right: 12px; }
+        
+        /* Code Box */
+        .code-box { background: var(--code-bg); border-radius: 10px; padding: 18px; margin: 12px 0; font-family: 'Consolas', monospace; font-size: 0.95rem; line-height: 1.5; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; overflow-x: auto; }
+        .code-box::before { content: attr(data-lang); position: absolute; top: 8px; right: 15px; font-size: 0.7rem; color: #888; text-transform: uppercase; }
+        .code-box code { color: #f8f8f2; white-space: pre; }
+        .keyword { color: #ff79c6; }
+        .function { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; font-style: italic; }
+        .number { color: #bd93f9; }
+        .builtin { color: #50fa7b; }
+        
+        .pro-tip { background: linear-gradient(135deg, #2d3748, #1a202c); border-left: 4px solid var(--secondary); padding: 12px 18px; border-radius: 0 10px 10px 0; margin: 12px 0; color: #fff; }
+        .pro-tip::before { content: "💡 PRO TIP"; display: block; font-weight: bold; color: var(--secondary); margin-bottom: 6px; font-size: 0.8rem; }
+        .pro-tip p { font-size: 0.95rem; line-height: 1.4; }
+        
+        .insider { background: linear-gradient(135deg, #1a365d, #2c5282); border: 2px solid #4299e1; padding: 12px 18px; border-radius: 10px; margin: 12px 0; color: #fff; }
+        .insider::before { content: "🔥 INSIDER SECRET"; display: block; font-weight: bold; color: #63b3ed; margin-bottom: 6px; font-size: 0.8rem; }
+        
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .col h3 { font-size: 1.1rem; color: #306998; margin-bottom: 10px; border-bottom: 3px solid var(--secondary); padding-bottom: 6px; }
+        .col li { font-size: 1rem; padding: 6px 0; }
+        
+        .nav { position: fixed; bottom: 30px; right: 30px; display: flex; gap: 10px; z-index: 100; }
+        .nav button { width: 50px; height: 50px; border-radius: 50%; border: none; background: #306998; color: #fff; font-size: 1.2rem; cursor: pointer; transition: all 0.3s; }
+        .nav button:hover { background: #4b8bbe; transform: scale(1.1); }
+        .nav button:disabled { opacity: 0.3; }
+        .progress { position: fixed; bottom: 0; left: 0; height: 5px; background: var(--secondary); transition: width 0.3s; }
+        .slide-counter { position: fixed; bottom: 40px; left: 30px; color: #fff; font-size: 1rem; background: rgba(0,0,0,0.5); padding: 8px 16px; border-radius: 20px; }
+        .home-btn { position: fixed; top: 20px; left: 20px; background: #306998; color: #fff; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: 600; z-index: 100; }
+        .slide-closing { background: linear-gradient(135deg, #306998, #4b8bbe); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-closing h2 { font-size: 3rem; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← All Modules</a>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide slide-title active">
+            <h1>Module 7: Python for Data Analysis</h1>
+            <p>Master Pandas - The Data Scientist's Swiss Army Knife 🐼</p>
+        </div>
+        
+        <!-- Slide 2: Section -->
+        <div class="slide slide-section"><h2>🐼 Why Pandas?</h2></div>
+        
+        <!-- Slide 3: Why Pandas -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Pandas: Your Data Superpower</h2></div>
+            <div class="content">
+                <ul>
+                    <li>Used by <strong>90%+ of data scientists</strong> worldwide</li>
+                    <li>Handles millions of rows effortlessly</li>
+                    <li>10x faster data manipulation than Excel</li>
+                    <li>Built by Wes McKinney at AQR (hedge fund)</li>
+                </ul>
+                <div class="insider">
+                    <p><strong>Origin story:</strong> Pandas was created because Excel couldn't handle financial data analysis at scale. The name comes from "Panel Data" - economic term for datasets with time dimension!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 4: DataFrame Basics -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Creating DataFrames</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Python">
+<code><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+
+<span class="comment"># From dictionary (most common)</span>
+data = {
+    <span class="string">'name'</span>: [<span class="string">'Alice'</span>, <span class="string">'Bob'</span>, <span class="string">'Charlie'</span>],
+    <span class="string">'age'</span>: [<span class="number">25</span>, <span class="number">30</span>, <span class="number">35</span>],
+    <span class="string">'salary'</span>: [<span class="number">50000</span>, <span class="number">65000</span>, <span class="number">55000</span>]
+}
+df = pd.<span class="function">DataFrame</span>(data)
+
+<span class="comment"># Quick look at your data</span>
+df.<span class="function">head</span>()      <span class="comment"># First 5 rows</span>
+df.<span class="function">info</span>()      <span class="comment"># Column types & memory</span>
+df.<span class="function">describe</span>() <span class="comment"># Statistics summary</span></code>
+                </div>
+                <div class="pro-tip">
+                    <p>Always run <code>df.info()</code> first! It shows data types, null counts, and memory usage - essential for understanding your data.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 5: Reading Data -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Reading Data Like a Pro</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Python">
+<code><span class="comment"># CSV with optimization tricks</span>
+df = pd.<span class="function">read_csv</span>(<span class="string">'data.csv'</span>,
+    usecols=[<span class="string">'name'</span>, <span class="string">'sales'</span>],  <span class="comment"># Only needed columns</span>
+    dtype={<span class="string">'id'</span>: <span class="string">'int32'</span>},     <span class="comment"># Memory optimization</span>
+    parse_dates=[<span class="string">'date'</span>],       <span class="comment"># Auto-convert dates</span>
+    nrows=<span class="number">10000</span>                  <span class="comment"># Sample for testing</span>
+)
+
+<span class="comment"># Excel with specific sheet</span>
+df = pd.<span class="function">read_excel</span>(<span class="string">'report.xlsx'</span>, sheet_name=<span class="string">'Sales'</span>)
+
+<span class="comment"># From SQL database</span>
+df = pd.<span class="function">read_sql</span>(<span class="string">'SELECT * FROM orders'</span>, connection)</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Speed hack:</strong> Use <code>usecols</code> and <code>dtype</code> parameters - they can make loading 10x faster and use 5x less memory on large files!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 6: Selection -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Selecting Data: loc vs iloc</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Python">
+<code><span class="comment"># .loc - Label-based (use column NAMES)</span>
+df.<span class="function">loc</span>[<span class="number">0</span>]                        <span class="comment"># First row</span>
+df.<span class="function">loc</span>[<span class="number">0</span>:<span class="number">5</span>, <span class="string">'name'</span>]              <span class="comment"># Rows 0-5, 'name' column</span>
+df.<span class="function">loc</span>[df[<span class="string">'age'</span>] > <span class="number">30</span>, <span class="string">'salary'</span>] <span class="comment"># Conditional + column</span>
+
+<span class="comment"># .iloc - Integer position (use NUMBERS)</span>
+df.<span class="function">iloc</span>[<span class="number">0</span>]           <span class="comment"># First row</span>
+df.<span class="function">iloc</span>[<span class="number">0</span>:<span class="number">5</span>, <span class="number">0</span>:<span class="number">2</span>]    <span class="comment"># First 5 rows, first 2 columns</span>
+df.<span class="function">iloc</span>[-<span class="number">1</span>]          <span class="comment"># Last row (negative indexing!)</span></code>
+                </div>
+                <div class="pro-tip">
+                    <p><strong>Simple rule:</strong> Use <code>.loc</code> for label names (strings), use <code>.iloc</code> for integer positions. Mix them up and you'll get confusing errors!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 7: Filtering -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Powerful Filtering</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Python">
+<code><span class="comment"># Single condition</span>
+high_earners = df[df[<span class="string">'salary'</span>] > <span class="number">60000</span>]
+
+<span class="comment"># Multiple conditions (use & for AND, | for OR)</span>
+result = df[(df[<span class="string">'age'</span>] > <span class="number">25</span>) & (df[<span class="string">'salary'</span>] > <span class="number">50000</span>)]
+
+<span class="comment"># Cleaner syntax with query()</span>
+result = df.<span class="function">query</span>(<span class="string">'age > 25 and salary > 50000'</span>)
+
+<span class="comment"># Filter with isin (like SQL IN)</span>
+cities = df[df[<span class="string">'city'</span>].<span class="function">isin</span>([<span class="string">'NYC'</span>, <span class="string">'LA'</span>, <span class="string">'Chicago'</span>])]
+
+<span class="comment"># String contains</span>
+gmail_users = df[df[<span class="string">'email'</span>].str.<span class="function">contains</span>(<span class="string">'@gmail'</span>)]</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Common mistake:</strong> Using <code>and/or</code> instead of <code>&/|</code> causes errors! Also, always wrap each condition in parentheses.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 8: Section -->
+        <div class="slide slide-section"><h2>🧹 Data Cleaning Secrets</h2></div>
+        
+        <!-- Slide 9: Missing Data -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Handling Missing Data</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Python">
+<code><span class="comment"># Find missing values</span>
+df.<span class="function">isnull</span>().<span class="function">sum</span>()          <span class="comment"># Count nulls per column</span>
+df.<span class="function">isnull</span>().<span class="function">sum</span>().<span class="function">sum</span>()    <span class="comment"># Total nulls</span>
+
+<span class="comment"># Drop rows with any null</span>
+df.<span class="function">dropna</span>()
+
+<span class="comment"># Fill with different strategies</span>
+df[<span class="string">'age'</span>].<span class="function">fillna</span>(df[<span class="string">'age'</span>].<span class="function">median</span>())     <span class="comment"># Median (robust)</span>
+df[<span class="string">'city'</span>].<span class="function">fillna</span>(<span class="string">'Unknown'</span>)              <span class="comment"># Constant</span>
+df.<span class="function">fillna</span>(method=<span class="string">'ffill'</span>)                <span class="comment"># Forward fill</span></code>
+                </div>
+                <div class="insider">
+                    <p><strong>Expert tip:</strong> Use <strong>median</strong> instead of mean for filling - it's not affected by outliers! For categorical data, use the <strong>mode</strong> (most frequent value).</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 10: GroupBy -->
+        <div class="slide slide-content">
+            <div class="header"><h2>GroupBy - Split-Apply-Combine Magic</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Python">
+<code><span class="comment"># Basic groupby</span>
+df.<span class="function">groupby</span>(<span class="string">'department'</span>)[<span class="string">'salary'</span>].<span class="function">mean</span>()
+
+<span class="comment"># Multiple aggregations</span>
+df.<span class="function">groupby</span>(<span class="string">'department'</span>).<span class="function">agg</span>({
+    <span class="string">'salary'</span>: [<span class="string">'mean'</span>, <span class="string">'min'</span>, <span class="string">'max'</span>],
+    <span class="string">'name'</span>: <span class="string">'count'</span>
+})
+
+<span class="comment"># Named aggregations (cleaner output)</span>
+df.<span class="function">groupby</span>(<span class="string">'department'</span>).<span class="function">agg</span>(
+    avg_salary=(<span class="string">'salary'</span>, <span class="string">'mean'</span>),
+    total_employees=(<span class="string">'name'</span>, <span class="string">'count'</span>),
+    top_salary=(<span class="string">'salary'</span>, <span class="string">'max'</span>)
+)</code>
+                </div>
+                <div class="pro-tip">
+                    <p><code>groupby()</code> is lazy - it doesn't compute until you apply an aggregation. Chain operations for efficiency!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 11: Merging -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Merging DataFrames</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Python">
+<code><span class="comment"># Merge (like SQL JOIN)</span>
+merged = pd.<span class="function">merge</span>(orders, customers, 
+    on=<span class="string">'customer_id'</span>, 
+    how=<span class="string">'left'</span>
+)
+
+<span class="comment"># Merge on different column names</span>
+merged = pd.<span class="function">merge</span>(df1, df2,
+    left_on=<span class="string">'cust_id'</span>,
+    right_on=<span class="string">'customer_id'</span>
+)
+
+<span class="comment"># Validate merge (catch data issues!)</span>
+merged = pd.<span class="function">merge</span>(df1, df2, on=<span class="string">'id'</span>,
+    validate=<span class="string">'one_to_one'</span>  <span class="comment"># Error if duplicates</span>
+)</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Pro secret:</strong> Always use <code>validate</code> parameter! It catches duplicate key bugs that silently create wrong row counts. Options: 'one_to_one', 'one_to_many', 'many_to_one'.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 12: Time Series -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Time Series Power Features</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Python">
+<code><span class="comment"># Convert to datetime</span>
+df[<span class="string">'date'</span>] = pd.<span class="function">to_datetime</span>(df[<span class="string">'date'</span>])
+
+<span class="comment"># Extract components</span>
+df[<span class="string">'year'</span>] = df[<span class="string">'date'</span>].dt.year
+df[<span class="string">'month'</span>] = df[<span class="string">'date'</span>].dt.month
+df[<span class="string">'weekday'</span>] = df[<span class="string">'date'</span>].dt.day_name()
+
+<span class="comment"># Resample (aggregate by time)</span>
+monthly_sales = df.<span class="function">resample</span>(<span class="string">'M'</span>)[<span class="string">'sales'</span>].<span class="function">sum</span>()
+
+<span class="comment"># Rolling window (moving average)</span>
+df[<span class="string">'ma_7day'</span>] = df[<span class="string">'sales'</span>].<span class="function">rolling</span>(<span class="number">7</span>).<span class="function">mean</span>()</code>
+                </div>
+                <div class="pro-tip">
+                    <p>Use <code>.dt</code> accessor for datetime operations. Common codes: <code>'D'</code>=day, <code>'W'</code>=week, <code>'M'</code>=month, <code>'Q'</code>=quarter, <code>'Y'</code>=year.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 13: Performance -->
+        <div class="slide slide-content">
+            <div class="header"><h2>🚀 Performance Secrets</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Python">
+<code><span class="comment"># Check memory usage</span>
+df.<span class="function">info</span>(memory_usage=<span class="string">'deep'</span>)
+
+<span class="comment"># Optimize data types (saves 70% memory!)</span>
+df[<span class="string">'id'</span>] = df[<span class="string">'id'</span>].<span class="function">astype</span>(<span class="string">'int32'</span>)       <span class="comment"># vs int64</span>
+df[<span class="string">'category'</span>] = df[<span class="string">'category'</span>].<span class="function">astype</span>(<span class="string">'category'</span>)
+
+<span class="comment"># Avoid loops - use vectorized operations</span>
+<span class="comment"># SLOW: for i in range(len(df)): df.loc[i, 'new'] = ...</span>
+<span class="comment"># FAST:</span>
+df[<span class="string">'new_col'</span>] = df[<span class="string">'price'</span>] * df[<span class="string">'quantity'</span>]</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Game changer:</strong> Converting strings to 'category' dtype can reduce memory by <strong>90%</strong> for columns with repeated values (like country, status, type)!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 14: Project -->
+        <div class="slide slide-content">
+            <div class="header"><h2>🎯 Module Project</h2></div>
+            <div class="content">
+                <h3 style="font-size: 1.3rem; margin-bottom: 12px; color: var(--primary);">E-commerce Sales Analysis</h3>
+                <ul>
+                    <li>Load and clean 100K+ orders dataset</li>
+                    <li>Handle missing values strategically</li>
+                    <li>Calculate key metrics with GroupBy</li>
+                    <li>Merge customer and order data</li>
+                    <li>Create monthly trend analysis</li>
+                    <li>Export insights to Excel with formatting</li>
+                </ul>
+                <div class="pro-tip">
+                    <p>Document your cleaning steps! Future you (and your team) will thank you when the data source changes.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 15: Closing -->
+        <div class="slide slide-closing">
+            <h2>Pandas Master Unlocked! 🐼</h2>
+            <p>Next: Module 8 - Data Visualization with Python</p>
+        </div>
+    </div>
+    
+    <div class="slide-counter"><span id="current">1</span> / <span id="total">15</span></div>
+    <div class="progress" id="progress"></div>
+    <div class="nav"><button id="prev" disabled>◀</button><button id="next">▶</button></div>
+    
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        document.getElementById('total').textContent = totalSlides;
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current').textContent = currentSlide + 1;
+            document.getElementById('progress').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            document.getElementById('prev').disabled = currentSlide === 0;
+            document.getElementById('next').disabled = currentSlide === totalSlides - 1;
+        }
+        document.getElementById('next').onclick = () => showSlide(currentSlide + 1);
+        document.getElementById('prev').onclick = () => showSlide(currentSlide - 1);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+        });
+    </script>
+</body>
+</html>

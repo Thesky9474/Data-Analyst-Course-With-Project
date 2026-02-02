@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 2: Excel Mastery - Enhanced</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #1d6f42; --secondary: #28a745; --accent: #ff8c00; --text: #333; --light: #f8fafc; --code-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a2e; overflow: hidden; }
+        .presentation { width: 100vw; height: 100vh; position: relative; }
+        .slide { position: absolute; width: 100%; height: 100%; display: none; padding: 50px; opacity: 0; transition: opacity 0.5s ease; overflow-y: auto; }
+        .slide.active { display: flex; flex-direction: column; opacity: 1; }
+        .slide-title { background: linear-gradient(135deg, #1d6f42, #28a745); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-section { background: var(--light); justify-content: center; }
+        .slide-content { background: var(--light); }
+        .slide-title h1 { font-size: 3rem; margin-bottom: 20px; }
+        .slide-title p { font-size: 1.4rem; opacity: 0.9; }
+        .slide-section h2 { font-size: 2.8rem; color: #1d6f42; padding-left: 40px; border-left: 8px solid var(--accent); }
+        .slide-content .header { background: #1d6f42; color: #fff; padding: 20px 40px; margin: -50px -50px 25px -50px; }
+        .slide-content .header h2 { font-size: 1.8rem; }
+        .slide-content .content { flex: 1; padding: 0 10px; }
+        .slide-content ul { list-style: none; }
+        .slide-content li { font-size: 1.25rem; padding: 10px 0; border-bottom: 1px solid #e0e0e0; color: var(--text); }
+        .slide-content li:last-child { border-bottom: none; }
+        .slide-content li::before { content: "▸"; color: #28a745; margin-right: 12px; }
+        
+        .code-box { background: var(--code-bg); border-radius: 10px; padding: 18px; margin: 12px 0; font-family: 'Consolas', monospace; font-size: 1rem; line-height: 1.6; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; }
+        .code-box::before { content: attr(data-lang); position: absolute; top: 8px; right: 15px; font-size: 0.7rem; color: #888; text-transform: uppercase; }
+        .code-box code { color: #f8f8f2; white-space: pre; display: block; }
+        .function { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .number { color: #bd93f9; }
+        .operator { color: #ff79c6; }
+        .cell { color: #50fa7b; }
+        
+        .pro-tip { background: linear-gradient(135deg, #2d3748, #1a202c); border-left: 4px solid var(--accent); padding: 12px 18px; border-radius: 0 10px 10px 0; margin: 12px 0; color: #fff; }
+        .pro-tip::before { content: "💡 PRO TIP"; display: block; font-weight: bold; color: var(--accent); margin-bottom: 6px; font-size: 0.8rem; }
+        .pro-tip p { font-size: 0.95rem; line-height: 1.4; }
+        
+        .insider { background: linear-gradient(135deg, #1a365d, #2c5282); border: 2px solid #4299e1; padding: 12px 18px; border-radius: 10px; margin: 12px 0; color: #fff; }
+        .insider::before { content: "🔥 INSIDER SECRET"; display: block; font-weight: bold; color: #63b3ed; margin-bottom: 6px; font-size: 0.8rem; }
+        
+        .shortcut { background: linear-gradient(135deg, #44337a, #553c9a); border: 2px solid #9f7aea; padding: 12px 18px; border-radius: 10px; margin: 12px 0; color: #fff; }
+        .shortcut::before { content: "⌨️ KEYBOARD SHORTCUT"; display: block; font-weight: bold; color: #b794f4; margin-bottom: 6px; font-size: 0.8rem; }
+        .shortcut kbd { background: #1a202c; padding: 4px 10px; border-radius: 5px; font-family: 'Consolas', monospace; margin: 0 3px; border: 1px solid #4a5568; }
+        
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .col h3 { font-size: 1.1rem; color: #1d6f42; margin-bottom: 10px; border-bottom: 3px solid var(--accent); padding-bottom: 6px; }
+        .col li { font-size: 1rem; padding: 6px 0; }
+        
+        .nav { position: fixed; bottom: 30px; right: 30px; display: flex; gap: 10px; z-index: 100; }
+        .nav button { width: 50px; height: 50px; border-radius: 50%; border: none; background: #1d6f42; color: #fff; font-size: 1.2rem; cursor: pointer; transition: all 0.3s; }
+        .nav button:hover { background: #28a745; transform: scale(1.1); }
+        .nav button:disabled { opacity: 0.3; }
+        .progress { position: fixed; bottom: 0; left: 0; height: 5px; background: var(--accent); transition: width 0.3s; }
+        .slide-counter { position: fixed; bottom: 40px; left: 30px; color: #fff; font-size: 1rem; background: rgba(0,0,0,0.5); padding: 8px 16px; border-radius: 20px; }
+        .home-btn { position: fixed; top: 20px; left: 20px; background: #1d6f42; color: #fff; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: 600; z-index: 100; }
+        .slide-closing { background: linear-gradient(135deg, #1d6f42, #28a745); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-closing h2 { font-size: 3rem; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← All Modules</a>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide slide-title active">
+            <h1>Module 2: Excel Mastery</h1>
+            <p>The Foundation Tool Every Data Analyst Must Master 📊</p>
+        </div>
+        
+        <!-- Slide 2: Section -->
+        <div class="slide slide-section"><h2>🔍 Lookup Functions</h2></div>
+        
+        <!-- Slide 3: VLOOKUP -->
+        <div class="slide slide-content">
+            <div class="header"><h2>VLOOKUP - The Classic</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Excel">
+<code>=<span class="function">VLOOKUP</span>(<span class="cell">A2</span>, <span class="cell">Products!A:D</span>, <span class="number">3</span>, <span class="string">FALSE</span>)
+
+<span class="comment">// Syntax breakdown:</span>
+=<span class="function">VLOOKUP</span>(
+    lookup_value,    <span class="comment">// What to find</span>
+    table_array,     <span class="comment">// Where to search</span>
+    col_index_num,   <span class="comment">// Which column to return</span>
+    [range_lookup]   <span class="comment">// FALSE = exact match (always use!)</span>
+)</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Critical limitation:</strong> VLOOKUP can only look RIGHT! If your lookup column isn't the first column, VLOOKUP fails. This is why pros prefer INDEX-MATCH.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 4: XLOOKUP -->
+        <div class="slide slide-content">
+            <div class="header"><h2>XLOOKUP - The Modern Replacement</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Excel">
+<code>=<span class="function">XLOOKUP</span>(<span class="cell">A2</span>, <span class="cell">Products[ID]</span>, <span class="cell">Products[Price]</span>)
+
+<span class="comment">// With error handling built-in:</span>
+=<span class="function">XLOOKUP</span>(<span class="cell">A2</span>, <span class="cell">B:B</span>, <span class="cell">D:D</span>, <span class="string">"Not Found"</span>)
+
+<span class="comment">// Search from last match (reverse):</span>
+=<span class="function">XLOOKUP</span>(<span class="cell">A2</span>, <span class="cell">B:B</span>, <span class="cell">D:D</span>, , , <span class="number">-1</span>)</code>
+                </div>
+                <div class="pro-tip">
+                    <p>XLOOKUP is available in Excel 365 and Excel 2021+. It's faster, more flexible, and has built-in error handling. If you have it, never use VLOOKUP again!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 5: INDEX-MATCH -->
+        <div class="slide slide-content">
+            <div class="header"><h2>INDEX-MATCH - The Pro Combo</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Excel">
+<code>=<span class="function">INDEX</span>(<span class="cell">C:C</span>, <span class="function">MATCH</span>(<span class="cell">A2</span>, <span class="cell">B:B</span>, <span class="number">0</span>))
+
+<span class="comment">// How it works:</span>
+<span class="comment">// MATCH finds the row number where A2 appears in column B</span>
+<span class="comment">// INDEX returns the value from that row in column C</span>
+
+<span class="comment">// Two-way lookup (row AND column):</span>
+=<span class="function">INDEX</span>(<span class="cell">Data</span>,
+    <span class="function">MATCH</span>(<span class="cell">A2</span>, <span class="cell">RowHeaders</span>, <span class="number">0</span>),
+    <span class="function">MATCH</span>(<span class="cell">B2</span>, <span class="cell">ColHeaders</span>, <span class="number">0</span>)
+)</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Interview favorite:</strong> "Why is INDEX-MATCH better than VLOOKUP?" Answer: Looks in any direction, doesn't break when columns are inserted, and is slightly faster on large datasets!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 6: Section -->
+        <div class="slide slide-section"><h2>📊 Conditional Functions</h2></div>
+        
+        <!-- Slide 7: SUMIFS -->
+        <div class="slide slide-content">
+            <div class="header"><h2>SUMIFS - Sum with Multiple Conditions</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Excel">
+<code><span class="comment">// Sum sales for specific region and product</span>
+=<span class="function">SUMIFS</span>(
+    <span class="cell">Sales[Amount]</span>,          <span class="comment">// What to sum</span>
+    <span class="cell">Sales[Region]</span>, <span class="string">"East"</span>,   <span class="comment">// Condition 1</span>
+    <span class="cell">Sales[Product]</span>, <span class="string">"Laptop"</span> <span class="comment">// Condition 2</span>
+)
+
+<span class="comment">// Sum sales between dates:</span>
+=<span class="function">SUMIFS</span>(<span class="cell">B:B</span>, <span class="cell">A:A</span>, <span class="string">">=1/1/2024"</span>, <span class="cell">A:A</span>, <span class="string">"<=12/31/2024"</span>)
+
+<span class="comment">// With wildcard (* matches any characters):</span>
+=<span class="function">SUMIFS</span>(<span class="cell">Sales</span>, <span class="cell">Product</span>, <span class="string">"*Phone*"</span>)</code>
+                </div>
+                <div class="pro-tip">
+                    <p>Always use SUMIFS (plural) even for one condition - it's more flexible and consistent. SUMIF is the older, limited version.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 8: COUNTIFS & AVERAGEIFS -->
+        <div class="slide slide-content">
+            <div class="header"><h2>COUNTIFS & AVERAGEIFS</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Excel">
+<code><span class="comment">// Count orders over $100 in January</span>
+=<span class="function">COUNTIFS</span>(
+    <span class="cell">Orders[Amount]</span>, <span class="string">">100"</span>,
+    <span class="cell">Orders[Month]</span>, <span class="string">"January"</span>
+)
+
+<span class="comment">// Average salary by department (excluding zeros)</span>
+=<span class="function">AVERAGEIFS</span>(
+    <span class="cell">Salary</span>,
+    <span class="cell">Department</span>, <span class="string">"Engineering"</span>,
+    <span class="cell">Salary</span>, <span class="string">"<>0"</span>
+)</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Hidden gem:</strong> Use <code>"<>"</code> to exclude blanks, <code>"<>0"</code> to exclude zeros. This fixes the common "my average is wrong" problem!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 9: Section -->
+        <div class="slide slide-section"><h2>📈 Pivot Tables - The Power Tool</h2></div>
+        
+        <!-- Slide 10: Pivot Basics -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Pivot Table Essentials</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Rows:</strong> Categories you want to group by (Products, Regions)</li>
+                    <li><strong>Columns:</strong> Create cross-tabulation (Months, Years)</li>
+                    <li><strong>Values:</strong> What to calculate (Sum, Count, Average)</li>
+                    <li><strong>Filters:</strong> Narrow down the entire pivot</li>
+                </ul>
+                <div class="shortcut">
+                    <p><kbd>Alt</kbd> + <kbd>N</kbd> + <kbd>V</kbd> - Create Pivot Table instantly</p>
+                    <p><kbd>Alt</kbd> + <kbd>F5</kbd> - Refresh Pivot Table data</p>
+                </div>
+                <div class="insider">
+                    <p><strong>Speed trick:</strong> Right-click any Pivot field > "Group" to auto-group dates by Month, Quarter, Year - no formulas needed!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 11: Calculated Fields -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Pivot Calculated Fields</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Excel">
+<code><span class="comment">// Create custom calculations in Pivot</span>
+<span class="comment">// Go to: Analyze > Fields, Items & Sets > Calculated Field</span>
+
+<span class="comment">// Profit Margin:</span>
+= (<span class="cell">Revenue</span> - <span class="cell">Cost</span>) / <span class="cell">Revenue</span>
+
+<span class="comment">// Average Order Value:</span>
+= <span class="cell">TotalSales</span> / <span class="cell">OrderCount</span>
+
+<span class="comment">// Year-over-Year Growth:</span>
+= (<span class="cell">ThisYear</span> - <span class="cell">LastYear</span>) / <span class="cell">LastYear</span></code>
+                </div>
+                <div class="pro-tip">
+                    <p>Calculated fields work on the summarized data, not raw rows. For complex row-level calculations, add a column to your source data first.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 12: Section -->
+        <div class="slide slide-section"><h2>🔄 Power Query - ETL Magic</h2></div>
+        
+        <!-- Slide 13: Power Query -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Power Query Transformations</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Get Data:</strong> Connect to files, databases, web, APIs</li>
+                    <li><strong>Transform:</strong> Clean, reshape, merge data</li>
+                    <li><strong>Load:</strong> Output to worksheet or Data Model</li>
+                </ul>
+                <div class="code-box" data-lang="M Language">
+<code><span class="comment">// Power Query M formula examples:</span>
+
+<span class="comment">// Remove rows with errors:</span>
+= Table.<span class="function">RemoveRowsWithErrors</span>(Source)
+
+<span class="comment">// Split name column:</span>
+= Table.<span class="function">SplitColumn</span>(Source, "FullName",
+    Splitter.SplitTextByDelimiter(" "))</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Time saver:</strong> Power Query remembers all steps! Update your source file, click "Refresh All", and every transformation runs automatically. No more manual repetitive work!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 14: Section -->
+        <div class="slide slide-section"><h2>⌨️ Productivity Shortcuts</h2></div>
+        
+        <!-- Slide 15: Shortcuts -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Essential Keyboard Shortcuts</h2></div>
+            <div class="content">
+                <div class="shortcut">
+                    <p><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> - Toggle filters on/off</p>
+                    <p><kbd>Ctrl</kbd> + <kbd>T</kbd> - Convert range to Table</p>
+                    <p><kbd>Ctrl</kbd> + <kbd>;</kbd> - Insert today's date</p>
+                    <p><kbd>Ctrl</kbd> + <kbd>D</kbd> - Fill down (copy cell above)</p>
+                    <p><kbd>Ctrl</kbd> + <kbd>`</kbd> - Show all formulas in cells</p>
+                    <p><kbd>F4</kbd> - Toggle absolute reference ($A$1)</p>
+                </div>
+                <div class="insider">
+                    <p><strong>Speed hack:</strong> <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>End</kbd> selects from current cell to the last used cell. Perfect for quickly selecting large datasets!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 16: Project -->
+        <div class="slide slide-content">
+            <div class="header"><h2>🎯 Module Project</h2></div>
+            <div class="content">
+                <h3 style="font-size: 1.3rem; margin-bottom: 12px; color: var(--primary);">Sales Performance Dashboard</h3>
+                <ul>
+                    <li>Import messy data and clean with Power Query</li>
+                    <li>Use XLOOKUP to enrich data with product info</li>
+                    <li>Create Pivot Tables for regional analysis</li>
+                    <li>Add calculated fields for profit margins</li>
+                    <li>Build interactive dashboard with slicers</li>
+                    <li>Apply conditional formatting for KPIs</li>
+                </ul>
+                <div class="pro-tip">
+                    <p>Convert your data to a Table (Ctrl+T) BEFORE creating Pivots. Tables auto-expand when you add new data!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 17: Closing -->
+        <div class="slide slide-closing">
+            <h2>Excel Master Unlocked! 📊</h2>
+            <p>Next: Module 3 - Statistics for Data Analysis</p>
+        </div>
+    </div>
+    
+    <div class="slide-counter"><span id="current">1</span> / <span id="total">17</span></div>
+    <div class="progress" id="progress"></div>
+    <div class="nav"><button id="prev" disabled>◀</button><button id="next">▶</button></div>
+    
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        document.getElementById('total').textContent = totalSlides;
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current').textContent = currentSlide + 1;
+            document.getElementById('progress').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            document.getElementById('prev').disabled = currentSlide === 0;
+            document.getElementById('next').disabled = currentSlide === totalSlides - 1;
+        }
+        document.getElementById('next').onclick = () => showSlide(currentSlide + 1);
+        document.getElementById('prev').onclick = () => showSlide(currentSlide - 1);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+        });
+    </script>
+</body>
+</html>

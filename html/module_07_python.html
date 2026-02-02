@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 7: Python for Data Analysis</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #306998; --secondary: #ffd43b; --accent: #ff8c00; --text: #333; --light: #f8fafc; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a2e; overflow: hidden; }
+        .presentation { width: 100vw; height: 100vh; position: relative; }
+        .slide { position: absolute; width: 100%; height: 100%; display: none; padding: 60px; opacity: 0; transition: opacity 0.5s ease; }
+        .slide.active { display: flex; flex-direction: column; opacity: 1; }
+        .slide-title { background: linear-gradient(135deg, #306998, #4b8bbe); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-section { background: var(--light); justify-content: center; }
+        .slide-content { background: var(--light); }
+        .slide-title h1 { font-size: 3.5rem; margin-bottom: 20px; }
+        .slide-title p { font-size: 1.5rem; opacity: 0.9; }
+        .slide-section h2 { font-size: 3rem; color: #306998; padding-left: 40px; border-left: 8px solid var(--secondary); }
+        .slide-content .header { background: #306998; color: #fff; padding: 25px 40px; margin: -60px -60px 40px -60px; }
+        .slide-content .header h2 { font-size: 2rem; }
+        .slide-content .content { flex: 1; padding: 0 20px; overflow-y: auto; }
+        .slide-content ul { list-style: none; }
+        .slide-content li { font-size: 1.5rem; padding: 14px 0; border-bottom: 1px solid #e0e0e0; color: var(--text); }
+        .slide-content li:last-child { border-bottom: none; }
+        .slide-content li::before { content: "▸"; color: #306998; margin-right: 15px; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .col h3 { font-size: 1.3rem; color: #306998; margin-bottom: 15px; border-bottom: 3px solid var(--secondary); padding-bottom: 8px; }
+        .col li { font-size: 1.1rem; padding: 8px 0; }
+        .code-box { background: #2d2d2d; color: #f8f8f2; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', monospace; font-size: 1rem; margin: 5px 0; }
+        .nav { position: fixed; bottom: 30px; right: 30px; display: flex; gap: 10px; z-index: 100; }
+        .nav button { width: 50px; height: 50px; border-radius: 50%; border: none; background: #306998; color: #fff; font-size: 1.2rem; cursor: pointer; transition: all 0.3s; }
+        .nav button:hover { background: #4b8bbe; transform: scale(1.1); }
+        .nav button:disabled { opacity: 0.3; }
+        .progress { position: fixed; bottom: 0; left: 0; height: 5px; background: var(--secondary); transition: width 0.3s; }
+        .slide-counter { position: fixed; bottom: 40px; left: 30px; color: #fff; font-size: 1rem; background: rgba(0,0,0,0.5); padding: 8px 16px; border-radius: 20px; }
+        .home-btn { position: fixed; top: 20px; left: 20px; background: #306998; color: #fff; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: 600; z-index: 100; }
+        .slide-closing { background: linear-gradient(135deg, #306998, #4b8bbe); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-closing h2 { font-size: 3.5rem; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← All Modules</a>
+    <div class="presentation">
+        <div class="slide slide-title active">
+            <h1>Module 7: Python for Data Analysis</h1>
+            <p>Master Pandas for Data Manipulation</p>
+        </div>
+        
+        <div class="slide slide-section"><h2>🐼 Pandas Fundamentals</h2></div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>What is Pandas?</h2></div>
+            <div class="content">
+                <ul>
+                    <li>Python library for data manipulation and analysis</li>
+                    <li>Built on top of NumPy for performance</li>
+                    <li>Two main structures: Series and DataFrame</li>
+                    <li>Industry standard for data analysis in Python</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>DataFrames & Series</h2></div>
+            <div class="content">
+                <ul>
+                    <li>Series: 1D labeled array (like a column)</li>
+                    <li>DataFrame: 2D labeled data (like a table)</li>
+                    <li>Index: Labels for rows</li>
+                    <li>Columns: Named fields with consistent types</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-section"><h2>📥 Data Import/Export</h2></div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>Reading & Writing Data</h2></div>
+            <div class="content two-col">
+                <div class="col">
+                    <h3>Reading Data</h3>
+                    <ul>
+                        <li>pd.read_csv('file.csv')</li>
+                        <li>pd.read_excel('file.xlsx')</li>
+                        <li>pd.read_json('file.json')</li>
+                        <li>pd.read_sql(query, conn)</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <h3>Writing Data</h3>
+                    <ul>
+                        <li>df.to_csv('output.csv')</li>
+                        <li>df.to_excel('output.xlsx')</li>
+                        <li>df.to_json('output.json')</li>
+                        <li>df.to_sql('table', conn)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slide slide-section"><h2>🔍 Data Selection</h2></div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>Selecting Data</h2></div>
+            <div class="content">
+                <ul>
+                    <li>df['column'] — Single column (Series)</li>
+                    <li>df[['col1', 'col2']] — Multiple columns</li>
+                    <li>df.loc[row, col] — Label-based selection</li>
+                    <li>df.iloc[row, col] — Position-based selection</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>Conditional Filtering</h2></div>
+            <div class="content">
+                <ul>
+                    <li>df[df['col'] > 100] — Filter by condition</li>
+                    <li>df[(cond1) & (cond2)] — Multiple conditions (AND)</li>
+                    <li>df[(cond1) | (cond2)] — Multiple conditions (OR)</li>
+                    <li>df.query('col > 100') — Query string syntax</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-section"><h2>🧹 Data Cleaning</h2></div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>Handling Missing Data</h2></div>
+            <div class="content">
+                <ul>
+                    <li>df.isnull().sum() — Count missing values</li>
+                    <li>df.dropna() — Remove rows with missing</li>
+                    <li>df.fillna(value) — Fill missing with value</li>
+                    <li>df.fillna(method='ffill') — Forward fill</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>Data Transformation</h2></div>
+            <div class="content">
+                <ul>
+                    <li>df.astype(type) — Convert data types</li>
+                    <li>df['col'].str.upper() — String operations</li>
+                    <li>df.drop_duplicates() — Remove duplicates</li>
+                    <li>df.rename(columns={'old': 'new'})</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-section"><h2>🔗 Merging & Joining</h2></div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>Combining DataFrames</h2></div>
+            <div class="content">
+                <ul>
+                    <li>pd.concat([df1, df2]) — Stack vertically</li>
+                    <li>pd.merge(df1, df2, on='key') — SQL-style join</li>
+                    <li>merge(..., how='left/right/inner/outer')</li>
+                    <li>df1.join(df2) — Join on index</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-section"><h2>📊 GroupBy Operations</h2></div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>Aggregating Data</h2></div>
+            <div class="content">
+                <ul>
+                    <li>df.groupby('col').mean() — Group and aggregate</li>
+                    <li>df.groupby(['a', 'b']).sum() — Multiple groups</li>
+                    <li>df.groupby('col').agg({'x': 'sum', 'y': 'mean'})</li>
+                    <li>df.groupby('col').transform('sum') — Same shape</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-section"><h2>📅 Time Series</h2></div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>Working with Dates</h2></div>
+            <div class="content">
+                <ul>
+                    <li>pd.to_datetime(col) — Convert to datetime</li>
+                    <li>df['date'].dt.year/month/day — Extract parts</li>
+                    <li>df.resample('M').sum() — Aggregate by period</li>
+                    <li>df.rolling(window=7).mean() — Moving average</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-section"><h2>🎯 Module Project</h2></div>
+        
+        <div class="slide slide-content">
+            <div class="header"><h2>Project: Sales Data Analysis</h2></div>
+            <div class="content">
+                <ul>
+                    <li>Load and explore e-commerce dataset</li>
+                    <li>Clean missing values and fix data types</li>
+                    <li>Calculate key metrics with GroupBy</li>
+                    <li>Analyze trends over time</li>
+                    <li>Export summary report to Excel</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="slide slide-closing">
+            <h2>Thank You!</h2>
+            <p>Next: Module 8 - Data Visualization with Python</p>
+        </div>
+    </div>
+    
+    <div class="slide-counter"><span id="current">1</span> / <span id="total">18</span></div>
+    <div class="progress" id="progress"></div>
+    <div class="nav"><button id="prev" disabled>◀</button><button id="next">▶</button></div>
+    
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        document.getElementById('total').textContent = totalSlides;
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current').textContent = currentSlide + 1;
+            document.getElementById('progress').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            document.getElementById('prev').disabled = currentSlide === 0;
+            document.getElementById('next').disabled = currentSlide === totalSlides - 1;
+        }
+        document.getElementById('next').onclick = () => showSlide(currentSlide + 1);
+        document.getElementById('prev').onclick = () => showSlide(currentSlide - 1);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+        });
+    </script>
+</body>
+</html>

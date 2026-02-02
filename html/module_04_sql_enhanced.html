@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 4: SQL Fundamentals - Enhanced</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #336791; --secondary: #6fa8dc; --accent: #ff8c00; --text: #333; --light: #f8fafc; --code-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a2e; overflow: hidden; }
+        .presentation { width: 100vw; height: 100vh; position: relative; }
+        .slide { position: absolute; width: 100%; height: 100%; display: none; padding: 50px; opacity: 0; transition: opacity 0.5s ease; overflow-y: auto; }
+        .slide.active { display: flex; flex-direction: column; opacity: 1; }
+        .slide-title { background: linear-gradient(135deg, #336791, #6fa8dc); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-section { background: var(--light); justify-content: center; }
+        .slide-content { background: var(--light); }
+        .slide-title h1 { font-size: 3rem; margin-bottom: 20px; }
+        .slide-title p { font-size: 1.4rem; opacity: 0.9; }
+        .slide-title img { max-width: 400px; border-radius: 15px; margin-top: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .slide-section h2 { font-size: 2.8rem; color: #336791; padding-left: 40px; border-left: 8px solid var(--accent); }
+        .slide-content .header { background: #336791; color: #fff; padding: 20px 40px; margin: -50px -50px 30px -50px; display: flex; align-items: center; justify-content: space-between; }
+        .slide-content .header h2 { font-size: 1.8rem; }
+        .slide-content .content { flex: 1; padding: 0 10px; }
+        .slide-content ul { list-style: none; }
+        .slide-content li { font-size: 1.3rem; padding: 12px 0; border-bottom: 1px solid #e0e0e0; color: var(--text); }
+        .slide-content li:last-child { border-bottom: none; }
+        .slide-content li::before { content: "▸"; color: #6fa8dc; margin-right: 12px; }
+        
+        /* Code Box Styling */
+        .code-box { background: var(--code-bg); border-radius: 10px; padding: 20px; margin: 15px 0; font-family: 'Consolas', 'Monaco', monospace; font-size: 1rem; line-height: 1.6; overflow-x: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; }
+        .code-box::before { content: attr(data-lang); position: absolute; top: 8px; right: 15px; font-size: 0.7rem; color: #888; text-transform: uppercase; font-family: 'Segoe UI', sans-serif; }
+        .code-box code { color: #f8f8f2; }
+        .keyword { color: #ff79c6; }
+        .function { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; font-style: italic; }
+        .number { color: #bd93f9; }
+        .operator { color: #ff79c6; }
+        
+        /* Pro Tip Box */
+        .pro-tip { background: linear-gradient(135deg, #2d3748, #1a202c); border-left: 4px solid var(--accent); padding: 15px 20px; border-radius: 0 10px 10px 0; margin: 15px 0; color: #fff; }
+        .pro-tip::before { content: "💡 PRO TIP"; display: block; font-weight: bold; color: var(--accent); margin-bottom: 8px; font-size: 0.85rem; }
+        .pro-tip p { font-size: 1rem; line-height: 1.5; }
+        
+        /* Secret Knowledge Box */
+        .insider { background: linear-gradient(135deg, #1a365d, #2c5282); border: 2px solid #4299e1; padding: 15px 20px; border-radius: 10px; margin: 15px 0; color: #fff; }
+        .insider::before { content: "🔥 INSIDER SECRET"; display: block; font-weight: bold; color: #63b3ed; margin-bottom: 8px; font-size: 0.85rem; }
+        
+        /* Two Column */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .col h3 { font-size: 1.2rem; color: #336791; margin-bottom: 12px; border-bottom: 3px solid var(--accent); padding-bottom: 8px; }
+        .col li { font-size: 1.1rem; padding: 8px 0; }
+        
+        /* Image styling */
+        .slide-image { max-width: 100%; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .image-container { text-align: center; margin: 20px 0; }
+        
+        /* Navigation */
+        .nav { position: fixed; bottom: 30px; right: 30px; display: flex; gap: 10px; z-index: 100; }
+        .nav button { width: 50px; height: 50px; border-radius: 50%; border: none; background: #336791; color: #fff; font-size: 1.2rem; cursor: pointer; transition: all 0.3s; }
+        .nav button:hover { background: #6fa8dc; transform: scale(1.1); }
+        .nav button:disabled { opacity: 0.3; }
+        .progress { position: fixed; bottom: 0; left: 0; height: 5px; background: var(--accent); transition: width 0.3s; }
+        .slide-counter { position: fixed; bottom: 40px; left: 30px; color: #fff; font-size: 1rem; background: rgba(0,0,0,0.5); padding: 8px 16px; border-radius: 20px; }
+        .home-btn { position: fixed; top: 20px; left: 20px; background: #336791; color: #fff; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: 600; z-index: 100; }
+        .slide-closing { background: linear-gradient(135deg, #336791, #6fa8dc); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-closing h2 { font-size: 3rem; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← All Modules</a>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide slide-title active">
+            <h1>Module 4: SQL Fundamentals</h1>
+            <p>Query Databases Like a Pro</p>
+            <img src="img_sql.png" alt="SQL Database Visual">
+        </div>
+        
+        <!-- Slide 2: Section -->
+        <div class="slide slide-section"><h2>🗄️ Database Basics</h2></div>
+        
+        <!-- Slide 3: What is SQL -->
+        <div class="slide slide-content">
+            <div class="header"><h2>What is SQL?</h2></div>
+            <div class="content">
+                <ul>
+                    <li>Structured Query Language - the universal database language</li>
+                    <li>Works with MySQL, PostgreSQL, SQL Server, Oracle, SQLite</li>
+                    <li>Used to query, insert, update, and delete data</li>
+                    <li>Created in 1974 - still the #1 database skill today!</li>
+                </ul>
+                <div class="insider">
+                    <p><strong>90% of Fortune 500 companies</strong> use SQL databases. Learning SQL gives you access to almost every data job in the market. It's the skill with the highest ROI for data analysts.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 4: SELECT Basics -->
+        <div class="slide slide-content">
+            <div class="header"><h2>SELECT Statement - Your First Query</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Get all data from a table</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> customers;
+
+<span class="comment">-- Get specific columns only</span>
+<span class="keyword">SELECT</span> first_name, last_name, email 
+<span class="keyword">FROM</span> customers;
+
+<span class="comment">-- Rename columns with aliases</span>
+<span class="keyword">SELECT</span> first_name <span class="keyword">AS</span> <span class="string">"First Name"</span>,
+       salary * <span class="number">12</span> <span class="keyword">AS</span> <span class="string">"Annual Salary"</span>
+<span class="keyword">FROM</span> employees;</code>
+                </div>
+                <div class="pro-tip">
+                    <p>Never use <code>SELECT *</code> in production! It's slow and fetches unnecessary data. Always specify the columns you need.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 5: WHERE Clause -->
+        <div class="slide slide-content">
+            <div class="header"><h2>WHERE Clause - Filtering Data</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Basic comparisons</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> orders 
+<span class="keyword">WHERE</span> total_amount <span class="operator">></span> <span class="number">100</span>;
+
+<span class="comment">-- Multiple conditions</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> customers 
+<span class="keyword">WHERE</span> city <span class="operator">=</span> <span class="string">'New York'</span> 
+  <span class="keyword">AND</span> status <span class="operator">=</span> <span class="string">'Active'</span>;
+
+<span class="comment">-- Pattern matching with LIKE</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> customers 
+<span class="keyword">WHERE</span> email <span class="keyword">LIKE</span> <span class="string">'%@gmail.com'</span>;
+
+<span class="comment">-- IN for multiple values (faster than OR)</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> products 
+<span class="keyword">WHERE</span> category <span class="keyword">IN</span> (<span class="string">'Electronics'</span>, <span class="string">'Gadgets'</span>, <span class="string">'Phones'</span>);</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Speed hack:</strong> <code>IN</code> is 3-5x faster than multiple <code>OR</code> conditions. Also, put the most restrictive condition first for better performance!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 6: ORDER BY & LIMIT -->
+        <div class="slide slide-content">
+            <div class="header"><h2>ORDER BY & LIMIT</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Sort by price (highest first)</span>
+<span class="keyword">SELECT</span> product_name, price 
+<span class="keyword">FROM</span> products 
+<span class="keyword">ORDER BY</span> price <span class="keyword">DESC</span>;
+
+<span class="comment">-- Get top 10 highest paid employees</span>
+<span class="keyword">SELECT</span> name, salary 
+<span class="keyword">FROM</span> employees 
+<span class="keyword">ORDER BY</span> salary <span class="keyword">DESC</span> 
+<span class="keyword">LIMIT</span> <span class="number">10</span>;
+
+<span class="comment">-- Pagination: Skip 20, get next 10</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> products 
+<span class="keyword">LIMIT</span> <span class="number">10</span> <span class="keyword">OFFSET</span> <span class="number">20</span>;</code>
+                </div>
+                <div class="pro-tip">
+                    <p><code>LIMIT</code> without <code>ORDER BY</code> returns random rows! Always sort first when using LIMIT for consistent results.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 7: Section -->
+        <div class="slide slide-section"><h2>📊 Aggregate Functions</h2></div>
+        
+        <!-- Slide 8: Aggregations -->
+        <div class="slide slide-content">
+            <div class="header"><h2>COUNT, SUM, AVG, MIN, MAX</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Count all orders</span>
+<span class="keyword">SELECT</span> <span class="function">COUNT</span>(*) <span class="keyword">AS</span> total_orders <span class="keyword">FROM</span> orders;
+
+<span class="comment">-- Total revenue</span>
+<span class="keyword">SELECT</span> <span class="function">SUM</span>(amount) <span class="keyword">AS</span> total_revenue <span class="keyword">FROM</span> sales;
+
+<span class="comment">-- Average order value</span>
+<span class="keyword">SELECT</span> <span class="function">AVG</span>(total_amount) <span class="keyword">AS</span> avg_order <span class="keyword">FROM</span> orders;
+
+<span class="comment">-- Price range</span>
+<span class="keyword">SELECT</span> 
+    <span class="function">MIN</span>(price) <span class="keyword">AS</span> cheapest,
+    <span class="function">MAX</span>(price) <span class="keyword">AS</span> expensive
+<span class="keyword">FROM</span> products;</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Interview secret:</strong> <code>COUNT(*)</code> counts all rows including NULLs, but <code>COUNT(column)</code> excludes NULLs. This is a common interview trick question!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 9: GROUP BY -->
+        <div class="slide slide-content">
+            <div class="header"><h2>GROUP BY - Power of Aggregation</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Sales by category</span>
+<span class="keyword">SELECT</span> 
+    category,
+    <span class="function">SUM</span>(sales) <span class="keyword">AS</span> total_sales,
+    <span class="function">COUNT</span>(*) <span class="keyword">AS</span> num_products
+<span class="keyword">FROM</span> products
+<span class="keyword">GROUP BY</span> category
+<span class="keyword">ORDER BY</span> total_sales <span class="keyword">DESC</span>;
+
+<span class="comment">-- Filter groups with HAVING</span>
+<span class="keyword">SELECT</span> customer_id, <span class="function">COUNT</span>(*) <span class="keyword">AS</span> orders
+<span class="keyword">FROM</span> orders
+<span class="keyword">GROUP BY</span> customer_id
+<span class="keyword">HAVING</span> <span class="function">COUNT</span>(*) <span class="operator">></span> <span class="number">5</span>;</code>
+                </div>
+                <div class="pro-tip">
+                    <p><strong>WHERE vs HAVING:</strong> WHERE filters rows BEFORE grouping. HAVING filters groups AFTER aggregation. Use WHERE when possible - it's faster!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 10: Section -->
+        <div class="slide slide-section"><h2>🔗 JOINs - The Game Changer</h2></div>
+        
+        <!-- Slide 11: JOIN Types -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Types of JOINs</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- INNER JOIN: Only matching rows</span>
+<span class="keyword">SELECT</span> c.name, o.order_date, o.total
+<span class="keyword">FROM</span> customers c
+<span class="keyword">INNER JOIN</span> orders o <span class="keyword">ON</span> c.id <span class="operator">=</span> o.customer_id;
+
+<span class="comment">-- LEFT JOIN: All customers, orders if exist</span>
+<span class="keyword">SELECT</span> c.name, o.order_id
+<span class="keyword">FROM</span> customers c
+<span class="keyword">LEFT JOIN</span> orders o <span class="keyword">ON</span> c.id <span class="operator">=</span> o.customer_id;
+
+<span class="comment">-- Find customers who NEVER ordered</span>
+<span class="keyword">SELECT</span> c.name
+<span class="keyword">FROM</span> customers c
+<span class="keyword">LEFT JOIN</span> orders o <span class="keyword">ON</span> c.id <span class="operator">=</span> o.customer_id
+<span class="keyword">WHERE</span> o.order_id <span class="keyword">IS NULL</span>;</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Real-world insight:</strong> 80% of SQL work uses LEFT JOIN. INNER JOIN loses data - use it only when you're 100% sure every record has a match!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 12: Window Functions -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Window Functions - Advanced Magic ✨</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Rank products by sales within category</span>
+<span class="keyword">SELECT</span> 
+    product_name,
+    category,
+    sales,
+    <span class="function">RANK</span>() <span class="keyword">OVER</span> (
+        <span class="keyword">PARTITION BY</span> category 
+        <span class="keyword">ORDER BY</span> sales <span class="keyword">DESC</span>
+    ) <span class="keyword">AS</span> rank_in_category
+<span class="keyword">FROM</span> products;
+
+<span class="comment">-- Running total of sales</span>
+<span class="keyword">SELECT</span> 
+    order_date,
+    amount,
+    <span class="function">SUM</span>(amount) <span class="keyword">OVER</span> (
+        <span class="keyword">ORDER BY</span> order_date
+    ) <span class="keyword">AS</span> running_total
+<span class="keyword">FROM</span> sales;</code>
+                </div>
+                <div class="pro-tip">
+                    <p>Window functions are the #1 skill that separates junior from senior analysts. Master these and you'll ace any SQL interview!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 13: CTEs -->
+        <div class="slide slide-content">
+            <div class="header"><h2>CTEs - Clean, Readable Queries</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Find high-value customers</span>
+<span class="keyword">WITH</span> customer_totals <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span> 
+        customer_id,
+        <span class="function">SUM</span>(amount) <span class="keyword">AS</span> total_spent
+    <span class="keyword">FROM</span> orders
+    <span class="keyword">GROUP BY</span> customer_id
+)
+<span class="keyword">SELECT</span> 
+    c.name,
+    ct.total_spent
+<span class="keyword">FROM</span> customers c
+<span class="keyword">JOIN</span> customer_totals ct <span class="keyword">ON</span> c.id <span class="operator">=</span> ct.customer_id
+<span class="keyword">WHERE</span> ct.total_spent <span class="operator">></span> <span class="number">10000</span>
+<span class="keyword">ORDER BY</span> ct.total_spent <span class="keyword">DESC</span>;</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Interview gold:</strong> Always use CTEs instead of subqueries in interviews. It shows you write production-quality, maintainable code!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 14: Performance Secrets -->
+        <div class="slide slide-content">
+            <div class="header"><h2>🚀 Performance Secrets</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Use indexes:</strong> Queries on indexed columns are 100x faster</li>
+                    <li><strong>Avoid SELECT *:</strong> Only fetch columns you need</li>
+                    <li><strong>Use EXPLAIN:</strong> See how your query executes</li>
+                    <li><strong>Filter early:</strong> Put most restrictive WHERE conditions first</li>
+                </ul>
+                <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- See query execution plan</span>
+<span class="keyword">EXPLAIN ANALYZE</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> orders 
+<span class="keyword">WHERE</span> customer_id <span class="operator">=</span> <span class="number">12345</span>;</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Industry secret:</strong> A single missing index can make a query take 30 minutes instead of 30 milliseconds. Always check indexes on columns you filter or join on!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 15: Project -->
+        <div class="slide slide-content">
+            <div class="header"><h2>🎯 Module Project</h2></div>
+            <div class="content">
+                <h3 style="font-size: 1.4rem; margin-bottom: 15px; color: var(--primary);">E-commerce Database Analysis</h3>
+                <ul>
+                    <li>Calculate total revenue by product category</li>
+                    <li>Find top 10 customers by lifetime spending</li>
+                    <li>Identify products never ordered (LEFT JOIN)</li>
+                    <li>Calculate month-over-month sales growth</li>
+                    <li>Rank employees by sales within each region</li>
+                </ul>
+                <div class="pro-tip">
+                    <p>Add this project to your portfolio! Employers love seeing SQL projects with real-world business questions.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 16: Closing -->
+        <div class="slide slide-closing">
+            <h2>You're Now SQL-Powered! 🚀</h2>
+            <p>Next: Module 5 - Advanced SQL</p>
+        </div>
+    </div>
+    
+    <div class="slide-counter"><span id="current">1</span> / <span id="total">16</span></div>
+    <div class="progress" id="progress"></div>
+    <div class="nav"><button id="prev" disabled>◀</button><button id="next">▶</button></div>
+    
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        document.getElementById('total').textContent = totalSlides;
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current').textContent = currentSlide + 1;
+            document.getElementById('progress').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            document.getElementById('prev').disabled = currentSlide === 0;
+            document.getElementById('next').disabled = currentSlide === totalSlides - 1;
+        }
+        document.getElementById('next').onclick = () => showSlide(currentSlide + 1);
+        document.getElementById('prev').onclick = () => showSlide(currentSlide - 1);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+        });
+    </script>
+</body>
+</html>

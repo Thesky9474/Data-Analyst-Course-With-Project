@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 10: Tableau - Enhanced</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #1f77b4; --secondary: #ff7f0e; --accent: #e377c2; --text: #333; --light: #f8fafc; --code-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a2e; overflow: hidden; }
+        .presentation { width: 100vw; height: 100vh; position: relative; }
+        .slide { position: absolute; width: 100%; height: 100%; display: none; padding: 50px; opacity: 0; transition: opacity 0.5s ease; overflow-y: auto; }
+        .slide.active { display: flex; flex-direction: column; opacity: 1; }
+        .slide-title { background: linear-gradient(135deg, #1f77b4, #4a9fd4); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-section { background: var(--light); justify-content: center; }
+        .slide-content { background: var(--light); }
+        .slide-title h1 { font-size: 3rem; margin-bottom: 20px; }
+        .slide-title p { font-size: 1.4rem; opacity: 0.9; }
+        .slide-section h2 { font-size: 2.8rem; color: #1f77b4; padding-left: 40px; border-left: 8px solid var(--secondary); }
+        .slide-content .header { background: #1f77b4; color: #fff; padding: 20px 40px; margin: -50px -50px 25px -50px; }
+        .slide-content .header h2 { font-size: 1.8rem; }
+        .slide-content .content { flex: 1; padding: 0 10px; }
+        .slide-content ul { list-style: none; }
+        .slide-content li { font-size: 1.25rem; padding: 10px 0; border-bottom: 1px solid #e0e0e0; color: var(--text); }
+        .slide-content li:last-child { border-bottom: none; }
+        .slide-content li::before { content: "▸"; color: #1f77b4; margin-right: 12px; }
+        
+        .code-box { background: var(--code-bg); border-radius: 10px; padding: 18px; margin: 12px 0; font-family: 'Consolas', monospace; font-size: 0.95rem; line-height: 1.5; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; }
+        .code-box::before { content: attr(data-lang); position: absolute; top: 8px; right: 15px; font-size: 0.7rem; color: #888; text-transform: uppercase; }
+        .code-box code { color: #f8f8f2; white-space: pre; display: block; }
+        .keyword { color: #ff79c6; }
+        .function { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .number { color: #bd93f9; }
+        .field { color: #50fa7b; }
+        .comment { color: #6272a4; }
+        
+        .pro-tip { background: linear-gradient(135deg, #2d3748, #1a202c); border-left: 4px solid var(--secondary); padding: 12px 18px; border-radius: 0 10px 10px 0; margin: 12px 0; color: #fff; }
+        .pro-tip::before { content: "💡 PRO TIP"; display: block; font-weight: bold; color: var(--secondary); margin-bottom: 6px; font-size: 0.8rem; }
+        .pro-tip p { font-size: 0.95rem; line-height: 1.4; }
+        
+        .insider { background: linear-gradient(135deg, #1a365d, #2c5282); border: 2px solid #4299e1; padding: 12px 18px; border-radius: 10px; margin: 12px 0; color: #fff; }
+        .insider::before { content: "🔥 INSIDER SECRET"; display: block; font-weight: bold; color: #63b3ed; margin-bottom: 6px; font-size: 0.8rem; }
+        
+        .design-tip { background: linear-gradient(135deg, #744210, #b7791f); border: 2px solid #ecc94b; padding: 12px 18px; border-radius: 10px; margin: 12px 0; color: #fff; }
+        .design-tip::before { content: "🎨 DESIGN TIP"; display: block; font-weight: bold; color: #f6e05e; margin-bottom: 6px; font-size: 0.8rem; }
+        
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .col h3 { font-size: 1.1rem; color: #1f77b4; margin-bottom: 10px; border-bottom: 3px solid var(--secondary); padding-bottom: 6px; }
+        .col li { font-size: 1rem; padding: 6px 0; }
+        
+        .nav { position: fixed; bottom: 30px; right: 30px; display: flex; gap: 10px; z-index: 100; }
+        .nav button { width: 50px; height: 50px; border-radius: 50%; border: none; background: #1f77b4; color: #fff; font-size: 1.2rem; cursor: pointer; transition: all 0.3s; }
+        .nav button:hover { background: #4a9fd4; transform: scale(1.1); }
+        .nav button:disabled { opacity: 0.3; }
+        .progress { position: fixed; bottom: 0; left: 0; height: 5px; background: var(--secondary); transition: width 0.3s; }
+        .slide-counter { position: fixed; bottom: 40px; left: 30px; color: #fff; font-size: 1rem; background: rgba(0,0,0,0.5); padding: 8px 16px; border-radius: 20px; }
+        .home-btn { position: fixed; top: 20px; left: 20px; background: #1f77b4; color: #fff; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: 600; z-index: 100; }
+        .slide-closing { background: linear-gradient(135deg, #1f77b4, #4a9fd4); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-closing h2 { font-size: 3rem; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← All Modules</a>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide slide-title active">
+            <h1>Module 10: Tableau</h1>
+            <p>Create Stunning Interactive Visualizations 📊</p>
+        </div>
+        
+        <!-- Slide 2: Section -->
+        <div class="slide slide-section"><h2>🎨 Why Tableau?</h2></div>
+        
+        <!-- Slide 3: Overview -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Tableau's Power</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>#1 BI tool</strong> in Gartner Magic Quadrant for 10+ years</li>
+                    <li>Drag-and-drop interface - no coding required</li>
+                    <li>Handles millions of rows with VizQL engine</li>
+                    <li>Used by 86% of Fortune 500 companies</li>
+                </ul>
+                <div class="insider">
+                    <p><strong>Career tip:</strong> Tableau skills are requested in 30% of all data analyst job postings. A Tableau Public portfolio with 5-10 projects can land you interviews!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 4: Calculated Fields Basics -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Calculated Fields</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Tableau">
+<code><span class="comment">// Profit Margin</span>
+(<span class="field">[Sales]</span> - <span class="field">[Cost]</span>) / <span class="field">[Sales]</span>
+
+<span class="comment">// Year-over-Year Growth</span>
+(<span class="function">SUM</span>(<span class="field">[Sales]</span>) - <span class="function">LOOKUP</span>(<span class="function">SUM</span>(<span class="field">[Sales]</span>), -<span class="number">1</span>)) 
+/ <span class="function">ABS</span>(<span class="function">LOOKUP</span>(<span class="function">SUM</span>(<span class="field">[Sales]</span>), -<span class="number">1</span>))
+
+<span class="comment">// Conditional formatting with IF</span>
+<span class="keyword">IF</span> <span class="field">[Profit]</span> > <span class="number">0</span> <span class="keyword">THEN</span> <span class="string">"Profitable"</span>
+<span class="keyword">ELSEIF</span> <span class="field">[Profit]</span> = <span class="number">0</span> <span class="keyword">THEN</span> <span class="string">"Break Even"</span>
+<span class="keyword">ELSE</span> <span class="string">"Loss"</span>
+<span class="keyword">END</span></code>
+                </div>
+                <div class="pro-tip">
+                    <p>Wrap calculated fields in <code>ABS()</code> when dividing to handle negative numbers. Prevents confusing negative growth rates!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 5: LOD Expressions -->
+        <div class="slide slide-content">
+            <div class="header"><h2>LOD Expressions - Game Changer 🚀</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Tableau">
+<code><span class="comment">// FIXED: Calculate at specific level</span>
+{ <span class="keyword">FIXED</span> <span class="field">[Customer ID]</span> : <span class="function">SUM</span>(<span class="field">[Sales]</span>) }
+
+<span class="comment">// Customer's first purchase date</span>
+{ <span class="keyword">FIXED</span> <span class="field">[Customer ID]</span> : <span class="function">MIN</span>(<span class="field">[Order Date]</span>) }
+
+<span class="comment">// Cohort Analysis - orders per customer</span>
+{ <span class="keyword">FIXED</span> <span class="field">[Customer ID]</span> : <span class="function">COUNTD</span>(<span class="field">[Order ID]</span>) }
+
+<span class="comment">// INCLUDE: Add dimensions to calc</span>
+{ <span class="keyword">INCLUDE</span> <span class="field">[Product]</span> : <span class="function">AVG</span>(<span class="field">[Sales]</span>) }
+
+<span class="comment">// EXCLUDE: Remove dimensions from calc</span>
+{ <span class="keyword">EXCLUDE</span> <span class="field">[Region]</span> : <span class="function">SUM</span>(<span class="field">[Sales]</span>) }</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Interview essential:</strong> LOD expressions are the #1 topic in Tableau interviews. "What's the difference between FIXED, INCLUDE, and EXCLUDE?" - know this cold!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 6: Table Calculations -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Table Calculations</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Tableau">
+<code><span class="comment">// Running Total</span>
+<span class="function">RUNNING_SUM</span>(<span class="function">SUM</span>(<span class="field">[Sales]</span>))
+
+<span class="comment">// Percent of Total</span>
+<span class="function">SUM</span>(<span class="field">[Sales]</span>) / <span class="function">TOTAL</span>(<span class="function">SUM</span>(<span class="field">[Sales]</span>))
+
+<span class="comment">// Rank</span>
+<span class="function">RANK</span>(<span class="function">SUM</span>(<span class="field">[Sales]</span>))
+
+<span class="comment">// Difference from previous</span>
+<span class="function">SUM</span>(<span class="field">[Sales]</span>) - <span class="function">LOOKUP</span>(<span class="function">SUM</span>(<span class="field">[Sales]</span>), -<span class="number">1</span>)
+
+<span class="comment">// Moving Average (3-period)</span>
+<span class="function">WINDOW_AVG</span>(<span class="function">SUM</span>(<span class="field">[Sales]</span>), -<span class="number">1</span>, <span class="number">1</span>)</code>
+                </div>
+                <div class="pro-tip">
+                    <p>Right-click on a table calc pill > "Edit Table Calculation" to control the direction it computes (across, down, or specific dimensions).</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 7: Section -->
+        <div class="slide slide-section"><h2>📊 Chart Selection Guide</h2></div>
+        
+        <!-- Slide 8: Right Chart -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Choosing the Right Chart</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Comparison:</strong> Bar chart (vertical or horizontal)</li>
+                    <li><strong>Trend over time:</strong> Line chart</li>
+                    <li><strong>Part-to-whole:</strong> Stacked bar or Treemap (NOT pie!)</li>
+                    <li><strong>Correlation:</strong> Scatter plot</li>
+                    <li><strong>Distribution:</strong> Histogram or Box plot</li>
+                    <li><strong>Geographic:</strong> Map (filled or symbol)</li>
+                </ul>
+                <div class="design-tip">
+                    <p><strong>Never use pie charts!</strong> Humans are terrible at comparing angles. Use horizontal bar charts for part-to-whole comparisons instead.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 9: Parameters -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Parameters - User Control</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="Tableau">
+<code><span class="comment">// Dynamic Top N filter</span>
+<span class="function">RANK</span>(<span class="function">SUM</span>(<span class="field">[Sales]</span>)) <= <span class="field">[Top N Parameter]</span>
+
+<span class="comment">// Dynamic measure selection</span>
+<span class="keyword">CASE</span> <span class="field">[Select Measure]</span>
+  <span class="keyword">WHEN</span> <span class="string">"Sales"</span> <span class="keyword">THEN</span> <span class="function">SUM</span>(<span class="field">[Sales]</span>)
+  <span class="keyword">WHEN</span> <span class="string">"Profit"</span> <span class="keyword">THEN</span> <span class="function">SUM</span>(<span class="field">[Profit]</span>)
+  <span class="keyword">WHEN</span> <span class="string">"Quantity"</span> <span class="keyword">THEN</span> <span class="function">SUM</span>(<span class="field">[Quantity]</span>)
+<span class="keyword">END</span>
+
+<span class="comment">// Date granularity switcher</span>
+<span class="keyword">CASE</span> <span class="field">[Date Granularity]</span>
+  <span class="keyword">WHEN</span> <span class="string">"Year"</span> <span class="keyword">THEN</span> <span class="function">DATETRUNC</span>(<span class="string">'year'</span>, <span class="field">[Date]</span>)
+  <span class="keyword">WHEN</span> <span class="string">"Quarter"</span> <span class="keyword">THEN</span> <span class="function">DATETRUNC</span>(<span class="string">'quarter'</span>, <span class="field">[Date]</span>)
+  <span class="keyword">WHEN</span> <span class="string">"Month"</span> <span class="keyword">THEN</span> <span class="function">DATETRUNC</span>(<span class="string">'month'</span>, <span class="field">[Date]</span>)
+<span class="keyword">END</span></code>
+                </div>
+                <div class="insider">
+                    <p><strong>Power user trick:</strong> Create a "Metric Selector" parameter with a calculated field. Users can switch between Sales, Profit, and Quantity in one chart!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 10: Section -->
+        <div class="slide slide-section"><h2>🎯 Dashboard Best Practices</h2></div>
+        
+        <!-- Slide 11: Dashboard Layout -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Dashboard Design Rules</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Z-pattern:</strong> Most important info top-left to bottom-right</li>
+                    <li><strong>3-second rule:</strong> User should understand main insight instantly</li>
+                    <li><strong>Max 3-4 charts:</strong> Focused dashboards outperform cluttered ones</li>
+                    <li><strong>KPI cards first:</strong> Put key numbers at the top</li>
+                </ul>
+                <div class="design-tip">
+                    <p><strong>Color rule:</strong> Use max 3-5 colors. Gray for context, one accent color for emphasis, and don't use red/green together (colorblind issues)!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 12: Actions -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Dashboard Actions</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Filter:</strong> Click on chart to filter others</li>
+                    <li><strong>Highlight:</strong> Emphasize related data across charts</li>
+                    <li><strong>URL:</strong> Link to external resources or drill-through</li>
+                    <li><strong>Set:</strong> Dynamically update sets from user clicks</li>
+                    <li><strong>Parameter:</strong> Change parameters from user selection</li>
+                </ul>
+                <div class="pro-tip">
+                    <p>Use "Exclude All Values" for filter actions to show all data by default, and filter only when user clicks. Better UX than showing nothing initially!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 13: Performance -->
+        <div class="slide slide-content">
+            <div class="header"><h2>🚀 Performance Optimization</h2></div>
+            <div class="content">
+                <ul>
+                    <li>Use <strong>Extracts</strong> instead of Live connections (10x faster)</li>
+                    <li><strong>Aggregate at data source</strong> when possible</li>
+                    <li>Limit marks to <strong>under 10,000</strong> per view</li>
+                    <li>Use <strong>context filters</strong> for cascade filtering</li>
+                </ul>
+                <div class="code-box" data-lang="Tableau">
+<code><span class="comment">// Check extract vs live performance:</span>
+<span class="comment">// Help > Settings and Performance > Start Recording</span>
+<span class="comment">// Interact with dashboard, then view the log</span>
+
+<span class="comment">// Reduce cardinality with groups:</span>
+<span class="keyword">IF</span> <span class="field">[Sales]</span> < <span class="number">100</span> <span class="keyword">THEN</span> <span class="string">"Small"</span>
+<span class="keyword">ELSEIF</span> <span class="field">[Sales]</span> < <span class="number">1000</span> <span class="keyword">THEN</span> <span class="string">"Medium"</span>
+<span class="keyword">ELSE</span> <span class="string">"Large"</span> <span class="keyword">END</span></code>
+                </div>
+                <div class="insider">
+                    <p><strong>Hidden setting:</strong> Right-click a filter > "Add to Context" makes it execute first, dramatically speeding up dashboards with many filters!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 14: Tableau Public -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Tableau Public Portfolio</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Free forever</strong> - publish unlimited vizzes</li>
+                    <li>Great for learning and building portfolio</li>
+                    <li>Participate in #MakeoverMonday and Workout Wednesday</li>
+                    <li>Follow top creators for inspiration</li>
+                </ul>
+                <div class="insider">
+                    <p><strong>Hiring secret:</strong> Tableau Public profiles are checked by 80% of hiring managers. 5-10 polished vizzes > 50 mediocre ones. Quality matters!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 15: Project -->
+        <div class="slide slide-content">
+            <div class="header"><h2>🎯 Module Project</h2></div>
+            <div class="content">
+                <h3 style="font-size: 1.3rem; margin-bottom: 12px; color: var(--primary);">Executive Sales Dashboard</h3>
+                <ul>
+                    <li>Connect to Superstore sample data</li>
+                    <li>Create LOD expression for customer lifetime value</li>
+                    <li>Build regional sales map with profit overlay</li>
+                    <li>Add parameter for Top N products</li>
+                    <li>Design mobile-responsive dashboard</li>
+                    <li>Publish to Tableau Public</li>
+                </ul>
+                <div class="pro-tip">
+                    <p>Add your Tableau Public URL to LinkedIn! It's the #1 way data analysts get discovered by recruiters.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 16: Closing -->
+        <div class="slide slide-closing">
+            <h2>Tableau Viz Master! 📊</h2>
+            <p>Next: Module 11 - Power BI</p>
+        </div>
+    </div>
+    
+    <div class="slide-counter"><span id="current">1</span> / <span id="total">16</span></div>
+    <div class="progress" id="progress"></div>
+    <div class="nav"><button id="prev" disabled>◀</button><button id="next">▶</button></div>
+    
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        document.getElementById('total').textContent = totalSlides;
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current').textContent = currentSlide + 1;
+            document.getElementById('progress').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            document.getElementById('prev').disabled = currentSlide === 0;
+            document.getElementById('next').disabled = currentSlide === totalSlides - 1;
+        }
+        document.getElementById('next').onclick = () => showSlide(currentSlide + 1);
+        document.getElementById('prev').onclick = () => showSlide(currentSlide - 1);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+        });
+    </script>
+</body>
+</html>

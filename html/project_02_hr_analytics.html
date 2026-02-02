@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 2: HR Analytics & Employee Attrition</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #0ea5e9; --secondary: #06b6d4; --accent: #f59e0b; --success: #10b981; --danger: #ef4444; --dark: #1e1e2e; --light: #f8fafc; --code-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e); min-height: 100vh; color: var(--light); line-height: 1.7; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        
+        .header { text-align: center; padding: 50px 20px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 20px; margin-bottom: 40px; }
+        .header h1 { font-size: 2.5rem; margin-bottom: 15px; }
+        .header p { font-size: 1.2rem; opacity: 0.9; }
+        .badge { display: inline-block; background: var(--accent); color: #000; padding: 5px 15px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; margin: 10px 5px; }
+        
+        .home-btn { position: fixed; top: 20px; left: 20px; background: var(--primary); color: #fff; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: 600; z-index: 100; }
+        
+        .section { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 30px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1); }
+        .section h2 { color: var(--accent); font-size: 1.6rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary); }
+        .section h3 { color: var(--primary); font-size: 1.3rem; margin: 25px 0 15px; }
+        .section p { margin-bottom: 15px; }
+        .section ul, .section ol { margin-left: 25px; margin-bottom: 15px; }
+        .section li { margin-bottom: 8px; }
+        
+        .code-box { background: var(--code-bg); border-radius: 10px; padding: 20px; margin: 15px 0; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.9rem; line-height: 1.5; overflow-x: auto; position: relative; border-left: 4px solid var(--primary); }
+        .code-box::before { content: attr(data-lang); position: absolute; top: 8px; right: 15px; font-size: 0.7rem; color: #888; text-transform: uppercase; font-family: 'Segoe UI', sans-serif; }
+        .code-box code { color: #f8f8f2; white-space: pre; display: block; }
+        .keyword { color: #ff79c6; }
+        .function { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; }
+        .number { color: #bd93f9; }
+        .field { color: #50fa7b; }
+        
+        .pro-tip { background: linear-gradient(135deg, #065f46, #047857); border-left: 4px solid var(--success); padding: 15px 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .pro-tip::before { content: "💡 PRO TIP"; display: block; font-weight: bold; color: #34d399; margin-bottom: 8px; }
+        
+        .insider { background: linear-gradient(135deg, #1e3a5f, #1e40af); border: 2px solid #3b82f6; padding: 15px 20px; border-radius: 10px; margin: 20px 0; }
+        .insider::before { content: "🔥 INSIDER SECRET"; display: block; font-weight: bold; color: #60a5fa; margin-bottom: 8px; }
+        
+        .warning { background: linear-gradient(135deg, #78350f, #92400e); border: 2px solid #f59e0b; padding: 15px 20px; border-radius: 10px; margin: 20px 0; }
+        .warning::before { content: "⚠️ COMMON MISTAKE"; display: block; font-weight: bold; color: #fbbf24; margin-bottom: 8px; }
+        
+        .task-box { background: linear-gradient(135deg, #1f2937, #374151); border-radius: 10px; padding: 20px; margin: 20px 0; border-left: 4px solid var(--accent); }
+        .task-box h4 { color: var(--accent); margin-bottom: 10px; }
+        .task-box .difficulty { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; margin-left: 10px; }
+        .task-box .easy { background: #10b981; color: #fff; }
+        .task-box .medium { background: #f59e0b; color: #000; }
+        .task-box .hard { background: #ef4444; color: #fff; }
+        
+        .dataset-link { display: inline-block; background: var(--primary); color: #fff; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 10px 5px 10px 0; transition: all 0.3s; }
+        .dataset-link:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(14, 165, 233, 0.3); }
+        
+        .schema-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.9rem; }
+        .schema-table th, .schema-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .schema-table th { background: rgba(14, 165, 233, 0.3); color: var(--accent); }
+        .schema-table tr:hover { background: rgba(255,255,255,0.05); }
+        
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 20px 0; }
+        .kpi-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 20px; border-radius: 10px; text-align: center; }
+        .kpi-card .value { font-size: 2rem; font-weight: bold; }
+        .kpi-card .label { font-size: 0.9rem; opacity: 0.9; }
+        .kpi-card.danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        
+        .toc { background: rgba(14, 165, 233, 0.1); border-radius: 10px; padding: 20px; margin-bottom: 30px; }
+        .toc h3 { margin-bottom: 15px; color: var(--primary); }
+        .toc a { color: var(--light); text-decoration: none; display: block; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .toc a:hover { color: var(--accent); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← Back to Course</a>
+    
+    <div class="container">
+        <div class="header">
+            <h1>👥 HR Analytics & Employee Attrition</h1>
+            <p>Predict Employee Turnover & Build Workforce Intelligence Dashboard</p>
+            <div>
+                <span class="badge">Python</span>
+                <span class="badge">Machine Learning</span>
+                <span class="badge">Power BI</span>
+                <span class="badge">Statistics</span>
+            </div>
+        </div>
+        
+        <!-- Table of Contents -->
+        <div class="toc">
+            <h3>📋 Table of Contents</h3>
+            <a href="#overview">1. Project Overview</a>
+            <a href="#dataset">2. Dataset & Schema</a>
+            <a href="#task1">3. Task 1: Data Exploration & EDA</a>
+            <a href="#task2">4. Task 2: Attrition Analysis</a>
+            <a href="#task3">5. Task 3: Salary Benchmarking</a>
+            <a href="#task4">6. Task 4: Performance Analysis</a>
+            <a href="#task5">7. Task 5: Predictive Model</a>
+            <a href="#task6">8. Task 6: HR Dashboard</a>
+            <a href="#insights">9. Key Insights & Action Plan</a>
+        </div>
+        
+        <!-- Overview -->
+        <div class="section" id="overview">
+            <h2>1. Project Overview</h2>
+            <p><strong>Business Context:</strong> You're the new HR Data Analyst at a tech company with 1,470 employees. The CHRO is concerned about rising attrition (16.1%) and wants data-driven insights to improve retention. Your goal is to identify attrition drivers and build a predictive model.</p>
+            
+            <h3>Business Questions to Answer:</h3>
+            <ol>
+                <li>What factors drive employee attrition?</li>
+                <li>Which departments/roles have highest turnover?</li>
+                <li>Are salaries competitive within the market?</li>
+                <li>Can we predict who is likely to leave?</li>
+                <li>What interventions would reduce attrition?</li>
+            </ol>
+            
+            <h3>Expected Deliverables:</h3>
+            <ul>
+                <li>Attrition risk factors analysis</li>
+                <li>Salary benchmarking by role/department</li>
+                <li>Machine learning model for attrition prediction</li>
+                <li>Interactive HR dashboard</li>
+                <li>Actionable recommendations to leadership</li>
+            </ul>
+            
+            <div class="kpi-grid">
+                <div class="kpi-card"><div class="value">1,470</div><div class="label">Total Employees</div></div>
+                <div class="kpi-card danger"><div class="value">16.1%</div><div class="label">Attrition Rate</div></div>
+                <div class="kpi-card"><div class="value">$6.5K</div><div class="label">Avg Monthly Income</div></div>
+                <div class="kpi-card"><div class="value">7.0</div><div class="label">Avg Years at Company</div></div>
+            </div>
+        </div>
+        
+        <!-- Dataset -->
+        <div class="section" id="dataset">
+            <h2>2. Dataset & Schema</h2>
+            
+            <h3>📥 Download Dataset</h3>
+            <p>We'll use the <strong>IBM HR Analytics Attrition Dataset</strong> - a synthetic but realistic HR dataset created by IBM data scientists.</p>
+            
+            <a href="https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset" class="dataset-link" target="_blank">📊 Kaggle - IBM HR Attrition</a>
+            
+            <h3>Key Columns (35 total)</h3>
+            <table class="schema-table">
+                <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+                <tr><td>Attrition</td><td>Yes/No</td><td>Target variable - did employee leave?</td></tr>
+                <tr><td>Age</td><td>INT</td><td>Employee age</td></tr>
+                <tr><td>Department</td><td>STRING</td><td>Sales, R&D, HR</td></tr>
+                <tr><td>JobRole</td><td>STRING</td><td>9 different roles</td></tr>
+                <tr><td>MonthlyIncome</td><td>INT</td><td>Monthly salary</td></tr>
+                <tr><td>OverTime</td><td>Yes/No</td><td>Works overtime?</td></tr>
+                <tr><td>YearsAtCompany</td><td>INT</td><td>Tenure</td></tr>
+                <tr><td>JobSatisfaction</td><td>1-4</td><td>1=Low, 4=High</td></tr>
+                <tr><td>WorkLifeBalance</td><td>1-4</td><td>1=Bad, 4=Best</td></tr>
+                <tr><td>PerformanceRating</td><td>1-4</td><td>Last review rating</td></tr>
+            </table>
+            
+            <div class="insider">
+                <p><strong>Real-world context:</strong> This mirrors actual HRIS data from Workday, SAP SuccessFactors, or BambooHR. The analysis techniques here directly transfer to enterprise HR analytics roles.</p>
+            </div>
+        </div>
+        
+        <!-- Task 1: EDA -->
+        <div class="section" id="task1">
+            <h2>3. Task 1: Data Exploration & EDA</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty easy">Easy</span></h4>
+                <p>Load data, explore distributions, and understand the employee population.</p>
+            </div>
+            
+            <div class="code-box" data-lang="Python">
+<code><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+<span class="keyword">import</span> seaborn <span class="keyword">as</span> sns
+
+<span class="comment"># Load data</span>
+df = pd.<span class="function">read_csv</span>(<span class="string">'HR_Employee_Attrition.csv'</span>)
+
+<span class="comment"># Basic exploration</span>
+<span class="function">print</span>(df.<span class="function">shape</span>)  <span class="comment"># (1470, 35)</span>
+<span class="function">print</span>(df.<span class="function">info</span>())
+<span class="function">print</span>(df.<span class="function">describe</span>())
+
+<span class="comment"># Check target distribution</span>
+attrition_rate = df[<span class="string">'Attrition'</span>].<span class="function">value_counts</span>(normalize=<span class="keyword">True</span>) * <span class="number">100</span>
+<span class="function">print</span>(<span class="string">f"Attrition Rate: {attrition_rate['Yes']:.1f}%"</span>)  <span class="comment"># 16.1%</span>
+
+<span class="comment"># Convert Attrition to binary</span>
+df[<span class="string">'Attrition_Binary'</span>] = df[<span class="string">'Attrition'</span>].<span class="function">map</span>({<span class="string">'Yes'</span>: <span class="number">1</span>, <span class="string">'No'</span>: <span class="number">0</span>})
+
+<span class="comment"># Department breakdown</span>
+dept_summary = df.<span class="function">groupby</span>(<span class="string">'Department'</span>).<span class="function">agg</span>({
+    <span class="string">'EmployeeNumber'</span>: <span class="string">'count'</span>,
+    <span class="string">'MonthlyIncome'</span>: <span class="string">'mean'</span>,
+    <span class="string">'Attrition_Binary'</span>: <span class="string">'mean'</span>
+}).<span class="function">round</span>(<span class="number">2</span>)
+dept_summary.columns = [<span class="string">'Headcount'</span>, <span class="string">'Avg_Salary'</span>, <span class="string">'Attrition_Rate'</span>]
+<span class="function">print</span>(dept_summary)</code>
+            </div>
+            
+            <h3>Visualize Distributions</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Age distribution by attrition</span>
+fig, axes = plt.<span class="function">subplots</span>(<span class="number">2</span>, <span class="number">2</span>, figsize=(<span class="number">12</span>, <span class="number">10</span>))
+
+<span class="comment"># 1. Age distribution</span>
+sns.<span class="function">histplot</span>(data=df, x=<span class="string">'Age'</span>, hue=<span class="string">'Attrition'</span>, ax=axes[<span class="number">0</span>,<span class="number">0</span>], kde=<span class="keyword">True</span>)
+axes[<span class="number">0</span>,<span class="number">0</span>].<span class="function">set_title</span>(<span class="string">'Age Distribution by Attrition'</span>)
+
+<span class="comment"># 2. Income distribution</span>
+sns.<span class="function">boxplot</span>(data=df, x=<span class="string">'Attrition'</span>, y=<span class="string">'MonthlyIncome'</span>, ax=axes[<span class="number">0</span>,<span class="number">1</span>])
+axes[<span class="number">0</span>,<span class="number">1</span>].<span class="function">set_title</span>(<span class="string">'Income by Attrition Status'</span>)
+
+<span class="comment"># 3. Department attrition</span>
+dept_attrition = df.<span class="function">groupby</span>(<span class="string">'Department'</span>)[<span class="string">'Attrition_Binary'</span>].<span class="function">mean</span>()
+dept_attrition.<span class="function">plot</span>(kind=<span class="string">'bar'</span>, ax=axes[<span class="number">1</span>,<span class="number">0</span>], color=<span class="string">'coral'</span>)
+axes[<span class="number">1</span>,<span class="number">0</span>].<span class="function">set_title</span>(<span class="string">'Attrition Rate by Department'</span>)
+
+<span class="comment"># 4. Years at company</span>
+sns.<span class="function">histplot</span>(data=df, x=<span class="string">'YearsAtCompany'</span>, hue=<span class="string">'Attrition'</span>, ax=axes[<span class="number">1</span>,<span class="number">1</span>])
+axes[<span class="number">1</span>,<span class="number">1</span>].<span class="function">set_title</span>(<span class="string">'Tenure Distribution'</span>)
+
+plt.<span class="function">tight_layout</span>()
+plt.<span class="function">show</span>()</code>
+            </div>
+            
+            <div class="pro-tip">
+                <p><strong>First Insights:</strong> You'll notice younger employees (25-35) and those with <2 years tenure have higher attrition. This is the "2-year itch" pattern common in tech companies.</p>
+            </div>
+        </div>
+        
+        <!-- Task 2: Attrition Analysis -->
+        <div class="section" id="task2">
+            <h2>4. Task 2: Attrition Analysis</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Identify the key factors that drive employee attrition.</p>
+            </div>
+            
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Calculate attrition rate by categorical variables</span>
+<span class="keyword">def</span> <span class="function">attrition_by_category</span>(column):
+    <span class="keyword">return</span> df.<span class="function">groupby</span>(column)[<span class="string">'Attrition_Binary'</span>].<span class="function">agg</span>([<span class="string">'mean'</span>, <span class="string">'count'</span>]).<span class="function">round</span>(<span class="number">3</span>)
+
+<span class="comment"># Key attrition drivers</span>
+<span class="function">print</span>(<span class="string">"OverTime Impact:"</span>)
+<span class="function">print</span>(<span class="function">attrition_by_category</span>(<span class="string">'OverTime'</span>))
+<span class="comment"># Yes: 30.5% attrition vs No: 10.4% (3x higher!)</span>
+
+<span class="function">print</span>(<span class="string">"\nJob Role:"</span>)
+<span class="function">print</span>(<span class="function">attrition_by_category</span>(<span class="string">'JobRole'</span>).<span class="function">sort_values</span>(<span class="string">'mean'</span>, ascending=<span class="keyword">False</span>))
+
+<span class="function">print</span>(<span class="string">"\nMarital Status:"</span>)
+<span class="function">print</span>(<span class="function">attrition_by_category</span>(<span class="string">'MaritalStatus'</span>))
+<span class="comment"># Single: 25.5% vs Married: 12.5%</span>
+
+<span class="function">print</span>(<span class="string">"\nWork-Life Balance:"</span>)
+<span class="function">print</span>(<span class="function">attrition_by_category</span>(<span class="string">'WorkLifeBalance'</span>))
+<span class="comment"># Level 1 (Bad): 31.3% attrition!</span></code>
+            </div>
+            
+            <h3>Statistical Significance Testing</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="keyword">from</span> scipy <span class="keyword">import</span> stats
+
+<span class="comment"># Chi-square test for categorical variables</span>
+<span class="keyword">def</span> <span class="function">chi_square_test</span>(column):
+    contingency = pd.<span class="function">crosstab</span>(df[column], df[<span class="string">'Attrition'</span>])
+    chi2, p, dof, expected = stats.<span class="function">chi2_contingency</span>(contingency)
+    <span class="keyword">return</span> {<span class="string">'Variable'</span>: column, <span class="string">'Chi2'</span>: <span class="function">round</span>(chi2, <span class="number">2</span>), <span class="string">'P-Value'</span>: <span class="function">round</span>(p, <span class="number">4</span>)}
+
+<span class="comment"># Test key variables</span>
+categorical_vars = [<span class="string">'OverTime'</span>, <span class="string">'Department'</span>, <span class="string">'JobRole'</span>, <span class="string">'MaritalStatus'</span>, 
+                    <span class="string">'JobSatisfaction'</span>, <span class="string">'WorkLifeBalance'</span>]
+
+results = [<span class="function">chi_square_test</span>(var) <span class="keyword">for</span> var <span class="keyword">in</span> categorical_vars]
+significance = pd.<span class="function">DataFrame</span>(results).<span class="function">sort_values</span>(<span class="string">'Chi2'</span>, ascending=<span class="keyword">False</span>)
+<span class="function">print</span>(significance)
+
+<span class="comment"># T-test for numerical variables</span>
+attrition_yes = df[df[<span class="string">'Attrition'</span>] == <span class="string">'Yes'</span>]
+attrition_no = df[df[<span class="string">'Attrition'</span>] == <span class="string">'No'</span>]
+
+t_stat, p_val = stats.<span class="function">ttest_ind</span>(attrition_yes[<span class="string">'MonthlyIncome'</span>], attrition_no[<span class="string">'MonthlyIncome'</span>])
+<span class="function">print</span>(<span class="string">f"\nIncome T-Test: t={t_stat:.2f}, p={p_val:.4f}"</span>)
+<span class="comment"># Highly significant difference in income</span></code>
+            </div>
+            
+            <div class="insider">
+                <p><strong>Key Finding:</strong> OverTime has the highest chi-square value (88.5) - employees working overtime are 3x more likely to leave! This is actionable: review overtime policies immediately.</p>
+            </div>
+            
+            <h3>SQL Attrition Analysis</h3>
+            <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Attrition rate by department and overtime</span>
+<span class="keyword">SELECT</span>
+    Department,
+    OverTime,
+    <span class="function">COUNT</span>(*) <span class="keyword">AS</span> employee_count,
+    <span class="function">SUM</span>(<span class="keyword">CASE WHEN</span> Attrition = <span class="string">'Yes'</span> <span class="keyword">THEN</span> <span class="number">1</span> <span class="keyword">ELSE</span> <span class="number">0</span> <span class="keyword">END</span>) <span class="keyword">AS</span> left_count,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(<span class="keyword">CASE WHEN</span> Attrition = <span class="string">'Yes'</span> <span class="keyword">THEN</span> <span class="number">1.0</span> <span class="keyword">ELSE</span> <span class="number">0</span> <span class="keyword">END</span>) * <span class="number">100</span>, <span class="number">1</span>) <span class="keyword">AS</span> attrition_pct
+<span class="keyword">FROM</span> employees
+<span class="keyword">GROUP BY</span> Department, OverTime
+<span class="keyword">ORDER BY</span> attrition_pct <span class="keyword">DESC</span>;
+
+<span class="comment">-- Identify high-risk cohorts</span>
+<span class="keyword">SELECT</span>
+    JobRole,
+    <span class="function">COUNT</span>(*) <span class="keyword">AS</span> total,
+    <span class="function">AVG</span>(MonthlyIncome) <span class="keyword">AS</span> avg_salary,
+    <span class="function">AVG</span>(<span class="keyword">CASE WHEN</span> Attrition = <span class="string">'Yes'</span> <span class="keyword">THEN</span> <span class="number">1.0</span> <span class="keyword">ELSE</span> <span class="number">0</span> <span class="keyword">END</span>) <span class="keyword">AS</span> attrition_rate
+<span class="keyword">FROM</span> employees
+<span class="keyword">GROUP BY</span> JobRole
+<span class="keyword">HAVING</span> <span class="function">AVG</span>(<span class="keyword">CASE WHEN</span> Attrition = <span class="string">'Yes'</span> <span class="keyword">THEN</span> <span class="number">1.0</span> <span class="keyword">ELSE</span> <span class="number">0</span> <span class="keyword">END</span>) > <span class="number">0.15</span>
+<span class="keyword">ORDER BY</span> attrition_rate <span class="keyword">DESC</span>;</code>
+            </div>
+        </div>
+        
+        <!-- Task 3: Salary Benchmarking -->
+        <div class="section" id="task3">
+            <h2>5. Task 3: Salary Benchmarking</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Analyze salary distribution and identify pay equity issues.</p>
+            </div>
+            
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Salary analysis by multiple dimensions</span>
+salary_analysis = df.<span class="function">groupby</span>([<span class="string">'Department'</span>, <span class="string">'JobRole'</span>]).<span class="function">agg</span>({
+    <span class="string">'MonthlyIncome'</span>: [<span class="string">'mean'</span>, <span class="string">'median'</span>, <span class="string">'min'</span>, <span class="string">'max'</span>, <span class="string">'std'</span>],
+    <span class="string">'EmployeeNumber'</span>: <span class="string">'count'</span>
+}).<span class="function">round</span>(<span class="number">0</span>)
+
+<span class="comment"># Salary vs Experience relationship</span>
+df[<span class="string">'Experience_Band'</span>] = pd.<span class="function">cut</span>(df[<span class="string">'TotalWorkingYears'</span>], 
+    bins=[<span class="number">0</span>, <span class="number">5</span>, <span class="number">10</span>, <span class="number">15</span>, <span class="number">20</span>, <span class="number">50</span>], 
+    labels=[<span class="string">'0-5'</span>, <span class="string">'6-10'</span>, <span class="string">'11-15'</span>, <span class="string">'16-20'</span>, <span class="string">'20+'</span>])
+
+exp_salary = df.<span class="function">groupby</span>(<span class="string">'Experience_Band'</span>)[<span class="string">'MonthlyIncome'</span>].<span class="function">mean</span>()
+<span class="function">print</span>(<span class="string">"Average Salary by Experience:"</span>)
+<span class="function">print</span>(exp_salary)
+
+<span class="comment"># Gender pay gap analysis (if column exists)</span>
+<span class="keyword">if</span> <span class="string">'Gender'</span> <span class="keyword">in</span> df.columns:
+    gender_pay = df.<span class="function">groupby</span>([<span class="string">'JobRole'</span>, <span class="string">'Gender'</span>])[<span class="string">'MonthlyIncome'</span>].<span class="function">mean</span>().<span class="function">unstack</span>()
+    gender_pay[<span class="string">'Gap_%'</span>] = (gender_pay[<span class="string">'Male'</span>] - gender_pay[<span class="string">'Female'</span>]) / gender_pay[<span class="string">'Male'</span>] * <span class="number">100</span>
+    <span class="function">print</span>(gender_pay)</code>
+            </div>
+            
+            <h3>Compa-Ratio Calculation</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Compa-Ratio = Individual Salary / Midpoint of Role</span>
+<span class="comment"># <0.85: Underpaid, 0.85-1.15: Market rate, >1.15: Overpaid</span>
+
+<span class="comment"># Calculate role midpoints</span>
+role_midpoint = df.<span class="function">groupby</span>(<span class="string">'JobRole'</span>)[<span class="string">'MonthlyIncome'</span>].<span class="function">median</span>()
+df[<span class="string">'Role_Midpoint'</span>] = df[<span class="string">'JobRole'</span>].<span class="function">map</span>(role_midpoint)
+
+<span class="comment"># Calculate compa-ratio</span>
+df[<span class="string">'Compa_Ratio'</span>] = df[<span class="string">'MonthlyIncome'</span>] / df[<span class="string">'Role_Midpoint'</span>]
+
+<span class="comment"># Categorize</span>
+<span class="keyword">def</span> <span class="function">compa_category</span>(ratio):
+    <span class="keyword">if</span> ratio < <span class="number">0.85</span>:
+        <span class="keyword">return</span> <span class="string">'Underpaid'</span>
+    <span class="keyword">elif</span> ratio > <span class="number">1.15</span>:
+        <span class="keyword">return</span> <span class="string">'Overpaid'</span>
+    <span class="keyword">else</span>:
+        <span class="keyword">return</span> <span class="string">'Market Rate'</span>
+
+df[<span class="string">'Pay_Position'</span>] = df[<span class="string">'Compa_Ratio'</span>].<span class="function">apply</span>(compa_category)
+
+<span class="comment"># Attrition by pay position</span>
+pay_attrition = df.<span class="function">groupby</span>(<span class="string">'Pay_Position'</span>)[<span class="string">'Attrition_Binary'</span>].<span class="function">mean</span>()
+<span class="function">print</span>(<span class="string">"Attrition by Pay Position:"</span>)
+<span class="function">print</span>(pay_attrition)
+<span class="comment"># Underpaid employees have 28% attrition vs 12% for market rate!</span></code>
+            </div>
+            
+            <div class="insider">
+                <p><strong>HR Secret:</strong> Compa-Ratio is the #1 metric for compensation teams. If an employee is underpaid AND a high performer, they're a flight risk. Use this to prioritize retention raises.</p>
+            </div>
+        </div>
+        
+        <!-- Task 4: Performance Analysis -->
+        <div class="section" id="task4">
+            <h2>6. Task 4: Performance Analysis</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Analyze relationship between performance, satisfaction, and attrition.</p>
+            </div>
+            
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Create performance matrix</span>
+<span class="comment"># We'll create a 9-box grid (Performance vs Potential)</span>
+
+<span class="comment"># Using PerformanceRating and JobInvolvement as proxies</span>
+perf_matrix = df.<span class="function">groupby</span>([<span class="string">'PerformanceRating'</span>, <span class="string">'JobInvolvement'</span>]).<span class="function">agg</span>({
+    <span class="string">'EmployeeNumber'</span>: <span class="string">'count'</span>,
+    <span class="string">'Attrition_Binary'</span>: <span class="string">'mean'</span>,
+    <span class="string">'MonthlyIncome'</span>: <span class="string">'mean'</span>
+}).<span class="function">round</span>(<span class="number">2</span>)
+
+<span class="comment"># Key insight: High performers with low involvement leaving?</span>
+high_perf = df[df[<span class="string">'PerformanceRating'</span>] >= <span class="number">3</span>]
+<span class="function">print</span>(<span class="string">"High Performer Attrition by Involvement:"</span>)
+<span class="function">print</span>(high_perf.<span class="function">groupby</span>(<span class="string">'JobInvolvement'</span>)[<span class="string">'Attrition_Binary'</span>].<span class="function">mean</span>())
+
+<span class="comment"># Satisfaction correlation matrix</span>
+satisfaction_cols = [<span class="string">'JobSatisfaction'</span>, <span class="string">'EnvironmentSatisfaction'</span>, 
+                     <span class="string">'RelationshipSatisfaction'</span>, <span class="string">'WorkLifeBalance'</span>]
+
+<span class="comment"># Create composite satisfaction score</span>
+df[<span class="string">'Satisfaction_Score'</span>] = df[satisfaction_cols].<span class="function">mean</span>(axis=<span class="number">1</span>)
+
+<span class="comment"># Attrition by satisfaction quartile</span>
+df[<span class="string">'Satisfaction_Quartile'</span>] = pd.<span class="function">qcut</span>(df[<span class="string">'Satisfaction_Score'</span>], <span class="number">4</span>, labels=[<span class="string">'Q1-Low'</span>, <span class="string">'Q2'</span>, <span class="string">'Q3'</span>, <span class="string">'Q4-High'</span>])
+sat_attrition = df.<span class="function">groupby</span>(<span class="string">'Satisfaction_Quartile'</span>)[<span class="string">'Attrition_Binary'</span>].<span class="function">mean</span>()
+<span class="function">print</span>(<span class="string">"\nAttrition by Satisfaction Level:"</span>)
+<span class="function">print</span>(sat_attrition)
+<span class="comment"># Q1 (Low satisfaction): 26% attrition vs Q4 (High): 9%</span></code>
+            </div>
+            
+            <div class="warning">
+                <p><strong>Common trap:</strong> Don't assume high performers are safe. High performers with low satisfaction are your BIGGEST risk - they have options and will leave first!</p>
+            </div>
+        </div>
+        
+        <!-- Task 5: Predictive Model -->
+        <div class="section" id="task5">
+            <h2>7. Task 5: Predictive Model</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty hard">Hard</span></h4>
+                <p>Build a machine learning model to predict employee attrition risk.</p>
+            </div>
+            
+            <div class="code-box" data-lang="Python">
+<code><span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> train_test_split
+<span class="keyword">from</span> sklearn.preprocessing <span class="keyword">import</span> StandardScaler, LabelEncoder
+<span class="keyword">from</span> sklearn.ensemble <span class="keyword">import</span> RandomForestClassifier
+<span class="keyword">from</span> sklearn.metrics <span class="keyword">import</span> classification_report, confusion_matrix, roc_auc_score
+
+<span class="comment"># Prepare features</span>
+features_to_use = [<span class="string">'Age'</span>, <span class="string">'MonthlyIncome'</span>, <span class="string">'DistanceFromHome'</span>, <span class="string">'YearsAtCompany'</span>,
+                   <span class="string">'YearsInCurrentRole'</span>, <span class="string">'YearsSinceLastPromotion'</span>, <span class="string">'NumCompaniesWorked'</span>,
+                   <span class="string">'TotalWorkingYears'</span>, <span class="string">'TrainingTimesLastYear'</span>, <span class="string">'JobSatisfaction'</span>,
+                   <span class="string">'EnvironmentSatisfaction'</span>, <span class="string">'WorkLifeBalance'</span>, <span class="string">'JobInvolvement'</span>]
+
+<span class="comment"># Encode categorical variables</span>
+categorical_cols = [<span class="string">'OverTime'</span>, <span class="string">'MaritalStatus'</span>, <span class="string">'Department'</span>, <span class="string">'JobRole'</span>]
+
+df_model = df.<span class="function">copy</span>()
+<span class="keyword">for</span> col <span class="keyword">in</span> categorical_cols:
+    le = <span class="function">LabelEncoder</span>()
+    df_model[col + <span class="string">'_Encoded'</span>] = le.<span class="function">fit_transform</span>(df_model[col])
+    features_to_use.<span class="function">append</span>(col + <span class="string">'_Encoded'</span>)
+
+<span class="comment"># Split data</span>
+X = df_model[features_to_use]
+y = df_model[<span class="string">'Attrition_Binary'</span>]
+
+X_train, X_test, y_train, y_test = <span class="function">train_test_split</span>(X, y, test_size=<span class="number">0.2</span>, random_state=<span class="number">42</span>, stratify=y)
+
+<span class="comment"># Scale features</span>
+scaler = <span class="function">StandardScaler</span>()
+X_train_scaled = scaler.<span class="function">fit_transform</span>(X_train)
+X_test_scaled = scaler.<span class="function">transform</span>(X_test)</code>
+            </div>
+            
+            <h3>Train and Evaluate Model</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Train Random Forest (handles imbalanced data well)</span>
+rf_model = <span class="function">RandomForestClassifier</span>(
+    n_estimators=<span class="number">100</span>,
+    max_depth=<span class="number">10</span>,
+    class_weight=<span class="string">'balanced'</span>,  <span class="comment"># Important for imbalanced data!</span>
+    random_state=<span class="number">42</span>
+)
+
+rf_model.<span class="function">fit</span>(X_train_scaled, y_train)
+y_pred = rf_model.<span class="function">predict</span>(X_test_scaled)
+y_prob = rf_model.<span class="function">predict_proba</span>(X_test_scaled)[:, <span class="number">1</span>]
+
+<span class="comment"># Evaluation</span>
+<span class="function">print</span>(<span class="string">"Classification Report:\n"</span>)
+<span class="function">print</span>(<span class="function">classification_report</span>(y_test, y_pred))
+
+<span class="function">print</span>(<span class="string">f"ROC AUC Score: {roc_auc_score(y_test, y_prob):.3f}"</span>)
+<span class="comment"># Typical AUC: 0.80-0.85</span>
+
+<span class="comment"># Feature Importance</span>
+feature_importance = pd.<span class="function">DataFrame</span>({
+    <span class="string">'Feature'</span>: features_to_use,
+    <span class="string">'Importance'</span>: rf_model.feature_importances_
+}).<span class="function">sort_values</span>(<span class="string">'Importance'</span>, ascending=<span class="keyword">False</span>)
+
+<span class="function">print</span>(<span class="string">"\nTop 10 Attrition Predictors:"</span>)
+<span class="function">print</span>(feature_importance.<span class="function">head</span>(<span class="number">10</span>))</code>
+            </div>
+            
+            <h3>Create Risk Scores</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Score all employees</span>
+df[<span class="string">'Attrition_Risk'</span>] = rf_model.<span class="function">predict_proba</span>(scaler.<span class="function">transform</span>(df[features_to_use]))[:, <span class="number">1</span>]
+
+<span class="comment"># Categorize risk</span>
+<span class="keyword">def</span> <span class="function">risk_category</span>(prob):
+    <span class="keyword">if</span> prob >= <span class="number">0.7</span>: <span class="keyword">return</span> <span class="string">'High Risk'</span>
+    <span class="keyword">elif</span> prob >= <span class="number">0.4</span>: <span class="keyword">return</span> <span class="string">'Medium Risk'</span>
+    <span class="keyword">else</span>: <span class="keyword">return</span> <span class="string">'Low Risk'</span>
+
+df[<span class="string">'Risk_Category'</span>] = df[<span class="string">'Attrition_Risk'</span>].<span class="function">apply</span>(risk_category)
+
+<span class="comment"># High-risk employee list for HR action</span>
+high_risk = df[df[<span class="string">'Risk_Category'</span>] == <span class="string">'High Risk'</span>][[
+    <span class="string">'EmployeeNumber'</span>, <span class="string">'Department'</span>, <span class="string">'JobRole'</span>, 
+    <span class="string">'MonthlyIncome'</span>, <span class="string">'YearsAtCompany'</span>, <span class="string">'Attrition_Risk'</span>
+]].<span class="function">sort_values</span>(<span class="string">'Attrition_Risk'</span>, ascending=<span class="keyword">False</span>)
+
+<span class="function">print</span>(<span class="string">f"High Risk Employees: {len(high_risk)}"</span>)
+<span class="function">print</span>(high_risk.<span class="function">head</span>(<span class="number">10</span>))</code>
+            </div>
+            
+            <div class="insider">
+                <p><strong>Business Impact:</strong> If average cost-to-replace is 1.5x annual salary, and you identify 50 high-risk employees at $6K/month each, preventing 20 departures saves: 20 × $6K × 12 × 1.5 = <strong>$2.16M</strong>!</p>
+            </div>
+        </div>
+        
+        <!-- Task 6: Dashboard -->
+        <div class="section" id="task6">
+            <h2>8. Task 6: HR Dashboard</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Build an interactive HR analytics dashboard in Power BI.</p>
+            </div>
+            
+            <h3>Dashboard Components</h3>
+            <ol>
+                <li><strong>KPI Cards:</strong> Headcount, Attrition Rate, Avg Tenure, Avg Salary</li>
+                <li><strong>Attrition Trends:</strong> Monthly attrition over time</li>
+                <li><strong>Risk Heatmap:</strong> Attrition risk by Department × JobRole</li>
+                <li><strong>Factor Analysis:</strong> Key drivers bar chart</li>
+                <li><strong>Flight Risk List:</strong> Table of high-risk employees</li>
+                <li><strong>Salary Analysis:</strong> Compa-ratio distribution</li>
+            </ol>
+            
+            <h3>Power BI DAX Measures</h3>
+            <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Attrition Rate</span>
+Attrition Rate = 
+<span class="function">DIVIDE</span>(
+    <span class="function">CALCULATE</span>( <span class="function">COUNTROWS</span>( Employees ), Employees[Attrition] = <span class="string">"Yes"</span> ),
+    <span class="function">COUNTROWS</span>( Employees )
+)
+
+<span class="comment">// Average Tenure</span>
+Avg Tenure = <span class="function">AVERAGE</span>( Employees[YearsAtCompany] )
+
+<span class="comment">// High Risk Count</span>
+High Risk Count = 
+<span class="function">CALCULATE</span>(
+    <span class="function">COUNTROWS</span>( Employees ),
+    Employees[Attrition_Risk] >= <span class="number">0.7</span>
+)
+
+<span class="comment">// Potential Revenue at Risk</span>
+Revenue at Risk = 
+<span class="keyword">VAR</span> HighRiskEmp = <span class="function">FILTER</span>( Employees, Employees[Risk_Category] = <span class="string">"High Risk"</span> )
+<span class="keyword">RETURN</span>
+<span class="function">SUMX</span>( HighRiskEmp, Employees[MonthlyIncome] * <span class="number">12</span> * <span class="number">1.5</span> )
+
+<span class="comment">// YoY Attrition Change</span>
+YoY Attrition = 
+<span class="keyword">VAR</span> CurrentYear = [Attrition Rate]
+<span class="keyword">VAR</span> PrevYear = <span class="function">CALCULATE</span>( [Attrition Rate], <span class="function">SAMEPERIODLASTYEAR</span>( Calendar[Date] ) )
+<span class="keyword">RETURN</span>
+CurrentYear - PrevYear</code>
+            </div>
+            
+            <div class="pro-tip">
+                <p><strong>Presentation tip:</strong> When showing attrition costs, use the formula: <code>Cost = Employees × Avg Salary × 1.5</code>. The 1.5x multiplier accounts for recruiting, training, and productivity loss.</p>
+            </div>
+        </div>
+        
+        <!-- Insights -->
+        <div class="section" id="insights">
+            <h2>9. Key Insights & Action Plan</h2>
+            
+            <h3>📊 Key Findings</h3>
+            <ol>
+                <li><strong>Overtime kills retention:</strong> 30.5% attrition for overtime workers vs 10.4%</li>
+                <li><strong>Sales Representatives:</strong> Highest attrition at 40% - salary issue?</li>
+                <li><strong>First 2 years:</strong> 60% of attrition happens in first 2 years</li>
+                <li><strong>Compensation gap:</strong> Underpaid employees 2.3x more likely to leave</li>
+                <li><strong>Work-life balance:</strong> Poor balance = 31% attrition</li>
+            </ol>
+            
+            <h3>💡 Recommendations to CHRO</h3>
+            <ol>
+                <li><strong>Overtime Policy:</strong> Cap overtime at 10 hrs/week, add comp time</li>
+                <li><strong>Retention Bonus:</strong> Year-2 bonus for high performers (reduce 2-year itch)</li>
+                <li><strong>Salary Adjustment:</strong> Priority raises for underpaid high-performers</li>
+                <li><strong>Sales Rep Review:</strong> Conduct exit interviews, benchmark compensation</li>
+                <li><strong>Monthly Risk Review:</strong> HR reviews high-risk employee list with managers</li>
+            </ol>
+            
+            <div class="kpi-grid">
+                <div class="kpi-card"><div class="value">$2.1M</div><div class="label">Potential Savings</div></div>
+                <div class="kpi-card"><div class="value">127</div><div class="label">High-Risk Employees</div></div>
+                <div class="kpi-card"><div class="value">85%</div><div class="label">Model Accuracy</div></div>
+            </div>
+            
+            <div class="insider">
+                <p><strong>Portfolio Impact:</strong> This project demonstrates predictive modeling + business acumen. In interviews, say: "I identified $2.1M in potential savings by predicting which employees would leave." That's memorable!</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

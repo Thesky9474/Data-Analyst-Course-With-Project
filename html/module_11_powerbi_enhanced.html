@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 11: Power BI - Enhanced</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #f2c811; --secondary: #000; --accent: #f2c811; --text: #333; --light: #f8fafc; --code-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a2e; overflow: hidden; }
+        .presentation { width: 100vw; height: 100vh; position: relative; }
+        .slide { position: absolute; width: 100%; height: 100%; display: none; padding: 50px; opacity: 0; transition: opacity 0.5s ease; overflow-y: auto; }
+        .slide.active { display: flex; flex-direction: column; opacity: 1; }
+        .slide-title { background: linear-gradient(135deg, #1a1a1a, #333); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-section { background: var(--light); justify-content: center; }
+        .slide-content { background: var(--light); }
+        .slide-title h1 { font-size: 3rem; margin-bottom: 20px; color: var(--primary); }
+        .slide-title p { font-size: 1.4rem; opacity: 0.9; color: #fff; }
+        .slide-section h2 { font-size: 2.8rem; color: #333; padding-left: 40px; border-left: 8px solid var(--primary); }
+        .slide-content .header { background: #333; color: var(--primary); padding: 20px 40px; margin: -50px -50px 25px -50px; }
+        .slide-content .header h2 { font-size: 1.8rem; }
+        .slide-content .content { flex: 1; padding: 0 10px; }
+        .slide-content ul { list-style: none; }
+        .slide-content li { font-size: 1.25rem; padding: 10px 0; border-bottom: 1px solid #e0e0e0; color: var(--text); }
+        .slide-content li:last-child { border-bottom: none; }
+        .slide-content li::before { content: "▸"; color: var(--primary); margin-right: 12px; }
+        
+        .code-box { background: var(--code-bg); border-radius: 10px; padding: 18px; margin: 12px 0; font-family: 'Consolas', monospace; font-size: 0.95rem; line-height: 1.5; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; }
+        .code-box::before { content: attr(data-lang); position: absolute; top: 8px; right: 15px; font-size: 0.7rem; color: #888; text-transform: uppercase; }
+        .code-box code { color: #f8f8f2; white-space: pre; display: block; }
+        .keyword { color: #ff79c6; }
+        .function { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .number { color: #bd93f9; }
+        .field { color: #50fa7b; }
+        .comment { color: #6272a4; }
+        
+        .pro-tip { background: linear-gradient(135deg, #2d3748, #1a202c); border-left: 4px solid var(--primary); padding: 12px 18px; border-radius: 0 10px 10px 0; margin: 12px 0; color: #fff; }
+        .pro-tip::before { content: "💡 PRO TIP"; display: block; font-weight: bold; color: var(--primary); margin-bottom: 6px; font-size: 0.8rem; }
+        .pro-tip p { font-size: 0.95rem; line-height: 1.4; }
+        
+        .insider { background: linear-gradient(135deg, #1a365d, #2c5282); border: 2px solid #4299e1; padding: 12px 18px; border-radius: 10px; margin: 12px 0; color: #fff; }
+        .insider::before { content: "🔥 INSIDER SECRET"; display: block; font-weight: bold; color: #63b3ed; margin-bottom: 6px; font-size: 0.8rem; }
+        
+        .warning { background: linear-gradient(135deg, #744210, #b7791f); border: 2px solid #d69e2e; padding: 12px 18px; border-radius: 10px; margin: 12px 0; color: #fff; }
+        .warning::before { content: "⚠️ COMMON MISTAKE"; display: block; font-weight: bold; color: #f6e05e; margin-bottom: 6px; font-size: 0.8rem; }
+        
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .col h3 { font-size: 1.1rem; color: #333; margin-bottom: 10px; border-bottom: 3px solid var(--primary); padding-bottom: 6px; }
+        .col li { font-size: 1rem; padding: 6px 0; }
+        
+        .nav { position: fixed; bottom: 30px; right: 30px; display: flex; gap: 10px; z-index: 100; }
+        .nav button { width: 50px; height: 50px; border-radius: 50%; border: none; background: #333; color: var(--primary); font-size: 1.2rem; cursor: pointer; transition: all 0.3s; }
+        .nav button:hover { background: #555; transform: scale(1.1); }
+        .nav button:disabled { opacity: 0.3; }
+        .progress { position: fixed; bottom: 0; left: 0; height: 5px; background: var(--primary); transition: width 0.3s; }
+        .slide-counter { position: fixed; bottom: 40px; left: 30px; color: #fff; font-size: 1rem; background: rgba(0,0,0,0.5); padding: 8px 16px; border-radius: 20px; }
+        .home-btn { position: fixed; top: 20px; left: 20px; background: #333; color: var(--primary); padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: 600; z-index: 100; }
+        .slide-closing { background: linear-gradient(135deg, #1a1a1a, #333); justify-content: center; align-items: center; text-align: center; color: #fff; }
+        .slide-closing h2 { font-size: 3rem; margin-bottom: 30px; color: var(--primary); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← All Modules</a>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide slide-title active">
+            <h1>Module 11: Power BI</h1>
+            <p>Microsoft's Powerful Business Intelligence Platform ⚡</p>
+        </div>
+        
+        <!-- Slide 2: Section -->
+        <div class="slide slide-section"><h2>🔷 Why Power BI?</h2></div>
+        
+        <!-- Slide 3: Overview -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Power BI Advantages</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Free Desktop:</strong> Full-featured, no cost to learn</li>
+                    <li><strong>Microsoft integration:</strong> Excel, Teams, SharePoint, Azure</li>
+                    <li><strong>DAX:</strong> Powerful formula language for analytics</li>
+                    <li><strong>Fastest growing:</strong> 97% enterprise penetration</li>
+                </ul>
+                <div class="insider">
+                    <p><strong>Career insight:</strong> Power BI is #1 in enterprise adoption. If a company uses Microsoft 365, they likely use Power BI. That's 90%+ of Fortune 500!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 4: Section -->
+        <div class="slide slide-section"><h2>📐 DAX Fundamentals</h2></div>
+        
+        <!-- Slide 5: Basic DAX -->
+        <div class="slide slide-content">
+            <div class="header"><h2>DAX Measures - The Basics</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Total Sales</span>
+Total Sales = <span class="function">SUM</span>( <span class="field">Sales[Amount]</span> )
+
+<span class="comment">// Customer Count (unique)</span>
+Customer Count = <span class="function">DISTINCTCOUNT</span>( <span class="field">Sales[CustomerID]</span> )
+
+<span class="comment">// Average Order Value</span>
+AOV = <span class="function">DIVIDE</span>(
+    <span class="function">SUM</span>( <span class="field">Sales[Amount]</span> ),
+    <span class="function">DISTINCTCOUNT</span>( <span class="field">Sales[OrderID]</span> )
+)</code>
+                </div>
+                <div class="pro-tip">
+                    <p>Always use <code>DIVIDE()</code> instead of <code>/</code> for division! It handles divide-by-zero errors automatically, returning blank instead of error.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 6: CALCULATE -->
+        <div class="slide slide-content">
+            <div class="header"><h2>CALCULATE - The Most Important Function</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Sales for specific category</span>
+Electronics Sales = 
+<span class="function">CALCULATE</span>(
+    <span class="function">SUM</span>( <span class="field">Sales[Amount]</span> ),
+    <span class="field">Products[Category]</span> = <span class="string">"Electronics"</span>
+)
+
+<span class="comment">// Sales last year (ignoring current year filter)</span>
+PY Sales = 
+<span class="function">CALCULATE</span>(
+    [Total Sales],
+    <span class="function">SAMEPERIODLASTYEAR</span>( <span class="field">Calendar[Date]</span> )
+)
+
+<span class="comment">// % of Total (remove all filters)</span>
+% of Total = 
+<span class="function">DIVIDE</span>(
+    [Total Sales],
+    <span class="function">CALCULATE</span>( [Total Sales], <span class="function">ALL</span>( <span class="field">Sales</span> ) )
+)</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Interview essential:</strong> CALCULATE is asked in 90% of Power BI interviews! It modifies filter context. Memorize: CALCULATE(expression, filter1, filter2...)</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 7: Time Intelligence -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Time Intelligence Magic 📅</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Year-to-Date</span>
+YTD Sales = <span class="function">TOTALYTD</span>( [Total Sales], <span class="field">Calendar[Date]</span> )
+
+<span class="comment">// Previous Year</span>
+PY Sales = <span class="function">CALCULATE</span>(
+    [Total Sales],
+    <span class="function">SAMEPERIODLASTYEAR</span>( <span class="field">Calendar[Date]</span> )
+)
+
+<span class="comment">// Year-over-Year Growth %</span>
+YoY Growth = 
+<span class="keyword">VAR</span> CurrentYear = [Total Sales]
+<span class="keyword">VAR</span> PreviousYear = [PY Sales]
+<span class="keyword">RETURN</span>
+<span class="function">DIVIDE</span>( CurrentYear - PreviousYear, PreviousYear )
+
+<span class="comment">// Moving Average (3-month)</span>
+3M Avg = <span class="function">AVERAGEX</span>(
+    <span class="function">DATESINPERIOD</span>( <span class="field">Calendar[Date]</span>, <span class="function">MAX</span>(<span class="field">Calendar[Date]</span>), -<span class="number">3</span>, <span class="keyword">MONTH</span> ),
+    [Total Sales]
+)</code>
+                </div>
+                <div class="warning">
+                    <p>Time intelligence REQUIRES a proper Date table! Mark it as a Date table (Table Tools > Mark as date table). Without this, YTD/YoY functions break!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 8: Variables -->
+        <div class="slide slide-content">
+            <div class="header"><h2>VAR - Write Clean DAX</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="DAX">
+<code><span class="comment">// ❌ Bad: Repeated calculation</span>
+Margin % = 
+<span class="function">DIVIDE</span>(
+    <span class="function">SUM</span>(<span class="field">Sales[Revenue]</span>) - <span class="function">SUM</span>(<span class="field">Sales[Cost]</span>),
+    <span class="function">SUM</span>(<span class="field">Sales[Revenue]</span>)
+)
+
+<span class="comment">// ✅ Good: Using VAR</span>
+Margin % = 
+<span class="keyword">VAR</span> Revenue = <span class="function">SUM</span>( <span class="field">Sales[Revenue]</span> )
+<span class="keyword">VAR</span> Cost = <span class="function">SUM</span>( <span class="field">Sales[Cost]</span> )
+<span class="keyword">VAR</span> Profit = Revenue - Cost
+<span class="keyword">RETURN</span>
+<span class="function">DIVIDE</span>( Profit, Revenue )</code>
+                </div>
+                <div class="pro-tip">
+                    <p>VAR makes DAX readable AND faster! Values are calculated once and reused. Always use VAR for any calculation you reference multiple times.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 9: Iterators -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Iterator Functions (SUMX, AVERAGEX)</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Row-by-row calculation then sum</span>
+Weighted Avg Price = 
+<span class="function">SUMX</span>(
+    <span class="field">Sales</span>,
+    <span class="field">Sales[Quantity]</span> * <span class="field">Sales[UnitPrice]</span>
+) / <span class="function">SUM</span>( <span class="field">Sales[Quantity]</span> )
+
+<span class="comment">// Average revenue per customer</span>
+Avg Rev/Customer = 
+<span class="function">AVERAGEX</span>(
+    <span class="function">VALUES</span>( <span class="field">Customers[CustomerID]</span> ),
+    [Total Sales]
+)
+
+<span class="comment">// Top customer revenue</span>
+Top Customer = 
+<span class="function">MAXX</span>(
+    <span class="function">VALUES</span>( <span class="field">Customers[CustomerID]</span> ),
+    [Total Sales]
+)</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Key insight:</strong> SUMX iterates row-by-row (slow on millions of rows). If possible, pre-calculate in Power Query or use SUM() on a calculated column.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 10: Section -->
+        <div class="slide slide-section"><h2>🔗 Data Modeling</h2></div>
+        
+        <!-- Slide 11: Data Model -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Star Schema - The Foundation</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Fact Tables:</strong> Transactions, events (Sales, Orders)</li>
+                    <li><strong>Dimension Tables:</strong> Descriptive data (Products, Customers, Dates)</li>
+                    <li><strong>Relationships:</strong> One-to-Many from Dimension to Fact</li>
+                    <li><strong>Single direction:</strong> Filter flows Dimension → Fact</li>
+                </ul>
+                <div class="warning">
+                    <p><strong>Avoid bidirectional filters!</strong> They cause performance issues and ambiguous results. Only use when absolutely necessary for many-to-many.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 12: Calendar Table -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Creating a Date Table</h2></div>
+            <div class="content">
+                <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Auto-generate calendar table</span>
+Calendar = 
+<span class="function">ADDCOLUMNS</span>(
+    <span class="function">CALENDARAUTO</span>(),
+    <span class="string">"Year"</span>, <span class="function">YEAR</span>([Date]),
+    <span class="string">"Quarter"</span>, <span class="string">"Q"</span> & <span class="function">QUARTER</span>([Date]),
+    <span class="string">"Month"</span>, <span class="function">FORMAT</span>([Date], <span class="string">"MMMM"</span>),
+    <span class="string">"MonthNum"</span>, <span class="function">MONTH</span>([Date]),
+    <span class="string">"WeekDay"</span>, <span class="function">FORMAT</span>([Date], <span class="string">"dddd"</span>),
+    <span class="string">"IsWeekend"</span>, <span class="function">IF</span>(<span class="function">WEEKDAY</span>([Date]) <span class="keyword">IN</span> {<span class="number">1</span>,<span class="number">7</span>}, <span class="string">"Weekend"</span>, <span class="string">"Weekday"</span>)
+)</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Pro secret:</strong> Create "MonthNum" for sorting! Otherwise "April" sorts before "December" alphabetically. Sort the Month column by MonthNum.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 13: Section -->
+        <div class="slide slide-section"><h2>📊 Visualization Tips</h2></div>
+        
+        <!-- Slide 14: Viz Best Practices -->
+        <div class="slide slide-content">
+            <div class="header"><h2>Dashboard Best Practices</h2></div>
+            <div class="content">
+                <ul>
+                    <li><strong>Cards first:</strong> Key KPIs at top of dashboard</li>
+                    <li><strong>Slicers:</strong> Use dropdowns for many values, buttons for few</li>
+                    <li><strong>Conditional formatting:</strong> Data bars, icons for at-a-glance insights</li>
+                    <li><strong>Tooltips:</strong> Create detailed tooltip pages for drill-through</li>
+                </ul>
+                <div class="pro-tip">
+                    <p>Right-click any visual > "Spotlight" to dim other visuals. Great for presentations! Use Ctrl+Click to select multiple visuals for bulk formatting.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 15: Performance -->
+        <div class="slide slide-content">
+            <div class="header"><h2>🚀 Performance Optimization</h2></div>
+            <div class="content">
+                <ul>
+                    <li>Remove unused columns in Power Query</li>
+                    <li>Use measures instead of calculated columns when possible</li>
+                    <li>Avoid DISTINCTCOUNT on high cardinality columns</li>
+                    <li>Enable aggregations for large datasets</li>
+                </ul>
+                <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Check measure performance:</span>
+<span class="comment">// View > Performance Analyzer > Start Recording</span>
+
+<span class="comment">// Optimize with SUMMARIZE</span>
+Revenue by Category = 
+<span class="function">SUMX</span>(
+    <span class="function">SUMMARIZE</span>( <span class="field">Sales</span>, <span class="field">Products[Category]</span> ),
+    [Total Sales]
+)</code>
+                </div>
+                <div class="insider">
+                    <p><strong>Hidden tool:</strong> DAX Studio (free) shows exactly which measures are slow. Use it to identify bottlenecks before publishing!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 16: Project -->
+        <div class="slide slide-content">
+            <div class="header"><h2>🎯 Module Project</h2></div>
+            <div class="content">
+                <h3 style="font-size: 1.3rem; margin-bottom: 12px; color: var(--primary);">Executive KPI Dashboard</h3>
+                <ul>
+                    <li>Import and model sales data (star schema)</li>
+                    <li>Create Date table with DAX</li>
+                    <li>Build YoY growth and YTD measures</li>
+                    <li>Design mobile-responsive layout</li>
+                    <li>Add drill-through for product details</li>
+                    <li>Publish to Power BI Service</li>
+                </ul>
+                <div class="pro-tip">
+                    <p>Get Power BI Desktop free from Microsoft Store. It auto-updates and is always the latest version!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 17: Closing -->
+        <div class="slide slide-closing">
+            <h2>Power BI Pro! ⚡</h2>
+            <p>Next: Module 12 - Storytelling with Data</p>
+        </div>
+    </div>
+    
+    <div class="slide-counter"><span id="current">1</span> / <span id="total">17</span></div>
+    <div class="progress" id="progress"></div>
+    <div class="nav"><button id="prev" disabled>◀</button><button id="next">▶</button></div>
+    
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        document.getElementById('total').textContent = totalSlides;
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current').textContent = currentSlide + 1;
+            document.getElementById('progress').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            document.getElementById('prev').disabled = currentSlide === 0;
+            document.getElementById('next').disabled = currentSlide === totalSlides - 1;
+        }
+        document.getElementById('next').onclick = () => showSlide(currentSlide + 1);
+        document.getElementById('prev').onclick = () => showSlide(currentSlide - 1);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+        });
+    </script>
+</body>
+</html>

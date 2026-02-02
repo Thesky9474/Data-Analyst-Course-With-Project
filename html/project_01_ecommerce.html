@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 1: E-Commerce Sales Analytics Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #6366f1; --secondary: #8b5cf6; --accent: #f59e0b; --success: #10b981; --dark: #1e1e2e; --light: #f8fafc; --code-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e); min-height: 100vh; color: var(--light); line-height: 1.7; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        
+        .header { text-align: center; padding: 50px 20px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 20px; margin-bottom: 40px; }
+        .header h1 { font-size: 2.5rem; margin-bottom: 15px; }
+        .header p { font-size: 1.2rem; opacity: 0.9; }
+        .badge { display: inline-block; background: var(--accent); color: #000; padding: 5px 15px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; margin: 10px 5px; }
+        
+        .home-btn { position: fixed; top: 20px; left: 20px; background: var(--primary); color: #fff; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: 600; z-index: 100; }
+        
+        .section { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 30px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1); }
+        .section h2 { color: var(--accent); font-size: 1.6rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary); }
+        .section h3 { color: var(--primary); font-size: 1.3rem; margin: 25px 0 15px; }
+        .section p { margin-bottom: 15px; }
+        .section ul, .section ol { margin-left: 25px; margin-bottom: 15px; }
+        .section li { margin-bottom: 8px; }
+        
+        .code-box { background: var(--code-bg); border-radius: 10px; padding: 20px; margin: 15px 0; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.9rem; line-height: 1.5; overflow-x: auto; position: relative; border-left: 4px solid var(--primary); }
+        .code-box::before { content: attr(data-lang); position: absolute; top: 8px; right: 15px; font-size: 0.7rem; color: #888; text-transform: uppercase; font-family: 'Segoe UI', sans-serif; }
+        .code-box code { color: #f8f8f2; white-space: pre; display: block; }
+        .keyword { color: #ff79c6; }
+        .function { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; }
+        .number { color: #bd93f9; }
+        .field { color: #50fa7b; }
+        
+        .pro-tip { background: linear-gradient(135deg, #065f46, #047857); border-left: 4px solid var(--success); padding: 15px 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .pro-tip::before { content: "💡 PRO TIP"; display: block; font-weight: bold; color: #34d399; margin-bottom: 8px; }
+        
+        .insider { background: linear-gradient(135deg, #1e3a5f, #1e40af); border: 2px solid #3b82f6; padding: 15px 20px; border-radius: 10px; margin: 20px 0; }
+        .insider::before { content: "🔥 INSIDER SECRET"; display: block; font-weight: bold; color: #60a5fa; margin-bottom: 8px; }
+        
+        .warning { background: linear-gradient(135deg, #78350f, #92400e); border: 2px solid #f59e0b; padding: 15px 20px; border-radius: 10px; margin: 20px 0; }
+        .warning::before { content: "⚠️ COMMON MISTAKE"; display: block; font-weight: bold; color: #fbbf24; margin-bottom: 8px; }
+        
+        .task-box { background: linear-gradient(135deg, #1f2937, #374151); border-radius: 10px; padding: 20px; margin: 20px 0; border-left: 4px solid var(--accent); }
+        .task-box h4 { color: var(--accent); margin-bottom: 10px; }
+        .task-box .difficulty { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; margin-left: 10px; }
+        .task-box .easy { background: #10b981; color: #fff; }
+        .task-box .medium { background: #f59e0b; color: #000; }
+        .task-box .hard { background: #ef4444; color: #fff; }
+        
+        .dataset-link { display: inline-block; background: var(--primary); color: #fff; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 10px 5px 10px 0; transition: all 0.3s; }
+        .dataset-link:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3); }
+        
+        .schema-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .schema-table th, .schema-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .schema-table th { background: rgba(99, 102, 241, 0.3); color: var(--accent); }
+        .schema-table tr:hover { background: rgba(255,255,255,0.05); }
+        
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .kpi-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 20px; border-radius: 10px; text-align: center; }
+        .kpi-card .value { font-size: 2rem; font-weight: bold; }
+        .kpi-card .label { font-size: 0.9rem; opacity: 0.9; }
+        
+        .toc { background: rgba(99, 102, 241, 0.1); border-radius: 10px; padding: 20px; margin-bottom: 30px; }
+        .toc h3 { margin-bottom: 15px; color: var(--primary); }
+        .toc a { color: var(--light); text-decoration: none; display: block; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .toc a:hover { color: var(--accent); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← Back to Course</a>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🛒 E-Commerce Sales Analytics Platform</h1>
+            <p>Build a Complete Data Analytics Solution from Raw Data to Insights</p>
+            <div>
+                <span class="badge">SQL</span>
+                <span class="badge">Python</span>
+                <span class="badge">Tableau</span>
+                <span class="badge">Power BI</span>
+            </div>
+        </div>
+        
+        <!-- Table of Contents -->
+        <div class="toc">
+            <h3>📋 Table of Contents</h3>
+            <a href="#overview">1. Project Overview</a>
+            <a href="#dataset">2. Dataset & Schema</a>
+            <a href="#task1">3. Task 1: Data Exploration & Cleaning</a>
+            <a href="#task2">4. Task 2: RFM Customer Segmentation</a>
+            <a href="#task3">5. Task 3: Sales Trend Analysis</a>
+            <a href="#task4">6. Task 4: Product Performance Analysis</a>
+            <a href="#task5">7. Task 5: Market Basket Analysis</a>
+            <a href="#task6">8. Task 6: Dashboard Creation</a>
+            <a href="#insights">9. Key Insights & Recommendations</a>
+        </div>
+        
+        <!-- Overview -->
+        <div class="section" id="overview">
+            <h2>1. Project Overview</h2>
+            <p><strong>Business Context:</strong> You are hired as a Data Analyst at an e-commerce company. The management wants to understand customer behavior, identify top products, and build a dashboard for real-time sales monitoring.</p>
+            
+            <h3>Business Questions to Answer:</h3>
+            <ol>
+                <li>Who are our most valuable customers? (RFM Analysis)</li>
+                <li>What are the sales trends over time?</li>
+                <li>Which products drive the most revenue?</li>
+                <li>What products are frequently bought together?</li>
+                <li>What is the customer retention rate?</li>
+            </ol>
+            
+            <h3>Expected Deliverables:</h3>
+            <ul>
+                <li>Clean, analysis-ready dataset</li>
+                <li>Customer segmentation with RFM scores</li>
+                <li>Sales trend analysis with forecasting</li>
+                <li>Interactive dashboard in Tableau/Power BI</li>
+                <li>Executive summary with recommendations</li>
+            </ul>
+            
+            <div class="kpi-grid">
+                <div class="kpi-card"><div class="value">541K</div><div class="label">Transactions</div></div>
+                <div class="kpi-card"><div class="value">4,372</div><div class="label">Unique Customers</div></div>
+                <div class="kpi-card"><div class="value">38</div><div class="label">Countries</div></div>
+                <div class="kpi-card"><div class="value">$8.9M</div><div class="label">Total Revenue</div></div>
+            </div>
+        </div>
+        
+        <!-- Dataset -->
+        <div class="section" id="dataset">
+            <h2>2. Dataset & Schema</h2>
+            
+            <h3>📥 Download Dataset</h3>
+            <p>We'll use the <strong>Online Retail Dataset</strong> from UCI Machine Learning Repository - a real transactional dataset from a UK-based online retailer.</p>
+            
+            <a href="https://www.kaggle.com/datasets/vijayuv/onlineretail" class="dataset-link" target="_blank">📊 Kaggle - Online Retail Dataset</a>
+            <a href="https://archive.ics.uci.edu/ml/datasets/Online+Retail" class="dataset-link" target="_blank">🔬 UCI ML Repository</a>
+            
+            <h3>Data Schema</h3>
+            <table class="schema-table">
+                <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+                <tr><td>InvoiceNo</td><td>STRING</td><td>Unique invoice number (C prefix = cancellation)</td></tr>
+                <tr><td>StockCode</td><td>STRING</td><td>Product code</td></tr>
+                <tr><td>Description</td><td>STRING</td><td>Product name</td></tr>
+                <tr><td>Quantity</td><td>INTEGER</td><td>Quantity purchased (negative = returns)</td></tr>
+                <tr><td>InvoiceDate</td><td>DATETIME</td><td>Transaction date and time</td></tr>
+                <tr><td>UnitPrice</td><td>FLOAT</td><td>Price per unit in GBP</td></tr>
+                <tr><td>CustomerID</td><td>STRING</td><td>Unique customer identifier</td></tr>
+                <tr><td>Country</td><td>STRING</td><td>Customer's country</td></tr>
+            </table>
+            
+            <div class="insider">
+                <p><strong>Data Quality Issues You'll Find:</strong> ~25% missing CustomerID, negative quantities (returns), zero prices (adjustments), duplicate invoices. This is REAL messy data - exactly what you'll face at work!</p>
+            </div>
+        </div>
+        
+        <!-- Task 1 -->
+        <div class="section" id="task1">
+            <h2>3. Task 1: Data Exploration & Cleaning</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty easy">Easy</span></h4>
+                <p>Load the dataset, explore its structure, and clean it for analysis.</p>
+            </div>
+            
+            <h3>Step 1: Load and Explore</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="comment"># Load data</span>
+df = pd.<span class="function">read_excel</span>(<span class="string">'Online_Retail.xlsx'</span>)
+
+<span class="comment"># Quick exploration</span>
+<span class="function">print</span>(df.<span class="function">shape</span>)          <span class="comment"># (541909, 8)</span>
+<span class="function">print</span>(df.<span class="function">info</span>())
+<span class="function">print</span>(df.<span class="function">describe</span>())
+
+<span class="comment"># Check missing values</span>
+<span class="function">print</span>(df.<span class="function">isnull</span>().<span class="function">sum</span>())
+<span class="comment"># CustomerID: 135,080 missing (24.9%)</span>
+<span class="comment"># Description: 1,454 missing</span></code>
+            </div>
+            
+            <h3>Step 2: Data Cleaning</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Create a copy</span>
+df_clean = df.<span class="function">copy</span>()
+
+<span class="comment"># 1. Remove missing CustomerID (can't do RFM without it)</span>
+df_clean = df_clean[df_clean[<span class="string">'CustomerID'</span>].<span class="function">notna</span>()]
+
+<span class="comment"># 2. Remove cancelled orders (InvoiceNo starts with 'C')</span>
+df_clean = df_clean[~df_clean[<span class="string">'InvoiceNo'</span>].<span class="function">astype</span>(str).<span class="function">str.startswith</span>(<span class="string">'C'</span>)]
+
+<span class="comment"># 3. Remove negative quantities and zero prices</span>
+df_clean = df_clean[(df_clean[<span class="string">'Quantity'</span>] > <span class="number">0</span>) & (df_clean[<span class="string">'UnitPrice'</span>] > <span class="number">0</span>)]
+
+<span class="comment"># 4. Create TotalAmount column</span>
+df_clean[<span class="string">'TotalAmount'</span>] = df_clean[<span class="string">'Quantity'</span>] * df_clean[<span class="string">'UnitPrice'</span>]
+
+<span class="comment"># 5. Extract date components</span>
+df_clean[<span class="string">'InvoiceDate'</span>] = pd.<span class="function">to_datetime</span>(df_clean[<span class="string">'InvoiceDate'</span>])
+df_clean[<span class="string">'Year'</span>] = df_clean[<span class="string">'InvoiceDate'</span>].dt.year
+df_clean[<span class="string">'Month'</span>] = df_clean[<span class="string">'InvoiceDate'</span>].dt.month
+df_clean[<span class="string">'DayOfWeek'</span>] = df_clean[<span class="string">'InvoiceDate'</span>].dt.day_name()
+df_clean[<span class="string">'Hour'</span>] = df_clean[<span class="string">'InvoiceDate'</span>].dt.hour
+
+<span class="function">print</span>(<span class="string">f"Cleaned: {df_clean.shape[0]:,} rows ({df_clean.shape[0]/df.shape[0]*100:.1f}% retained)"</span>)
+<span class="comment"># Cleaned: 397,884 rows (73.4% retained)</span></code>
+            </div>
+            
+            <div class="pro-tip">
+                <p><strong>Always document your cleaning steps!</strong> Create a data cleaning log. When stakeholders ask "why did 27% of data get removed?", you'll have answers ready.</p>
+            </div>
+            
+            <h3>SQL Equivalent (for database loading)</h3>
+            <div class="code-box" data-lang="SQL">
+<code><span class="comment">-- Create cleaned view</span>
+<span class="keyword">CREATE VIEW</span> clean_transactions <span class="keyword">AS</span>
+<span class="keyword">SELECT</span> 
+    InvoiceNo,
+    StockCode,
+    Description,
+    Quantity,
+    InvoiceDate,
+    UnitPrice,
+    CustomerID,
+    Country,
+    Quantity * UnitPrice <span class="keyword">AS</span> TotalAmount
+<span class="keyword">FROM</span> raw_transactions
+<span class="keyword">WHERE</span> 
+    CustomerID <span class="keyword">IS NOT NULL</span>
+    <span class="keyword">AND</span> InvoiceNo <span class="keyword">NOT LIKE</span> <span class="string">'C%'</span>
+    <span class="keyword">AND</span> Quantity > <span class="number">0</span>
+    <span class="keyword">AND</span> UnitPrice > <span class="number">0</span>;</code>
+            </div>
+        </div>
+        
+        <!-- Task 2: RFM -->
+        <div class="section" id="task2">
+            <h2>4. Task 2: RFM Customer Segmentation</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Segment customers using RFM (Recency, Frequency, Monetary) analysis to identify high-value customers.</p>
+            </div>
+            
+            <h3>What is RFM?</h3>
+            <ul>
+                <li><strong>Recency (R):</strong> How recently did the customer purchase? (lower = better)</li>
+                <li><strong>Frequency (F):</strong> How often do they purchase? (higher = better)</li>
+                <li><strong>Monetary (M):</strong> How much do they spend? (higher = better)</li>
+            </ul>
+            
+            <div class="code-box" data-lang="Python">
+<code><span class="keyword">from</span> datetime <span class="keyword">import</span> datetime
+
+<span class="comment"># Set analysis date (day after last transaction)</span>
+snapshot_date = df_clean[<span class="string">'InvoiceDate'</span>].<span class="function">max</span>() + pd.<span class="function">Timedelta</span>(days=<span class="number">1</span>)
+
+<span class="comment"># Calculate RFM metrics per customer</span>
+rfm = df_clean.<span class="function">groupby</span>(<span class="string">'CustomerID'</span>).<span class="function">agg</span>({
+    <span class="string">'InvoiceDate'</span>: <span class="keyword">lambda</span> x: (snapshot_date - x.<span class="function">max</span>()).days,  <span class="comment"># Recency</span>
+    <span class="string">'InvoiceNo'</span>: <span class="string">'nunique'</span>,                              <span class="comment"># Frequency</span>
+    <span class="string">'TotalAmount'</span>: <span class="string">'sum'</span>                                   <span class="comment"># Monetary</span>
+}).<span class="function">reset_index</span>()
+
+rfm.columns = [<span class="string">'CustomerID'</span>, <span class="string">'Recency'</span>, <span class="string">'Frequency'</span>, <span class="string">'Monetary'</span>]
+
+<span class="comment"># Create RFM scores (1-5, using quintiles)</span>
+rfm[<span class="string">'R_Score'</span>] = pd.<span class="function">qcut</span>(rfm[<span class="string">'Recency'</span>], <span class="number">5</span>, labels=[<span class="number">5</span>,<span class="number">4</span>,<span class="number">3</span>,<span class="number">2</span>,<span class="number">1</span>])  <span class="comment"># Reverse for recency</span>
+rfm[<span class="string">'F_Score'</span>] = pd.<span class="function">qcut</span>(rfm[<span class="string">'Frequency'</span>].<span class="function">rank</span>(method=<span class="string">'first'</span>), <span class="number">5</span>, labels=[<span class="number">1</span>,<span class="number">2</span>,<span class="number">3</span>,<span class="number">4</span>,<span class="number">5</span>])
+rfm[<span class="string">'M_Score'</span>] = pd.<span class="function">qcut</span>(rfm[<span class="string">'Monetary'</span>], <span class="number">5</span>, labels=[<span class="number">1</span>,<span class="number">2</span>,<span class="number">3</span>,<span class="number">4</span>,<span class="number">5</span>])
+
+<span class="comment"># Create RFM segment string</span>
+rfm[<span class="string">'RFM_Score'</span>] = rfm[<span class="string">'R_Score'</span>].<span class="function">astype</span>(str) + rfm[<span class="string">'F_Score'</span>].<span class="function">astype</span>(str) + rfm[<span class="string">'M_Score'</span>].<span class="function">astype</span>(str)
+
+<span class="comment"># Calculate total RFM score</span>
+rfm[<span class="string">'RFM_Total'</span>] = rfm[<span class="string">'R_Score'</span>].<span class="function">astype</span>(int) + rfm[<span class="string">'F_Score'</span>].<span class="function">astype</span>(int) + rfm[<span class="string">'M_Score'</span>].<span class="function">astype</span>(int)
+
+<span class="function">print</span>(rfm.<span class="function">head</span>(<span class="number">10</span>))</code>
+            </div>
+            
+            <h3>Customer Segmentation Logic</h3>
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Define customer segments based on RFM scores</span>
+<span class="keyword">def</span> <span class="function">segment_customer</span>(row):
+    r, f, m = int(row[<span class="string">'R_Score'</span>]), int(row[<span class="string">'F_Score'</span>]), int(row[<span class="string">'M_Score'</span>])
+    
+    <span class="keyword">if</span> r >= <span class="number">4</span> <span class="keyword">and</span> f >= <span class="number">4</span> <span class="keyword">and</span> m >= <span class="number">4</span>:
+        <span class="keyword">return</span> <span class="string">'Champions'</span>
+    <span class="keyword">elif</span> r >= <span class="number">3</span> <span class="keyword">and</span> f >= <span class="number">3</span> <span class="keyword">and</span> m >= <span class="number">3</span>:
+        <span class="keyword">return</span> <span class="string">'Loyal Customers'</span>
+    <span class="keyword">elif</span> r >= <span class="number">4</span> <span class="keyword">and</span> f <= <span class="number">2</span>:
+        <span class="keyword">return</span> <span class="string">'New Customers'</span>
+    <span class="keyword">elif</span> r >= <span class="number">3</span> <span class="keyword">and</span> m >= <span class="number">4</span>:
+        <span class="keyword">return</span> <span class="string">'Potential Loyalists'</span>
+    <span class="keyword">elif</span> r <= <span class="number">2</span> <span class="keyword">and</span> f >= <span class="number">4</span>:
+        <span class="keyword">return</span> <span class="string">'At Risk'</span>
+    <span class="keyword">elif</span> r <= <span class="number">2</span> <span class="keyword">and</span> f <= <span class="number">2</span>:
+        <span class="keyword">return</span> <span class="string">'Lost'</span>
+    <span class="keyword">else</span>:
+        <span class="keyword">return</span> <span class="string">'Others'</span>
+
+rfm[<span class="string">'Segment'</span>] = rfm.<span class="function">apply</span>(segment_customer, axis=<span class="number">1</span>)
+
+<span class="comment"># Segment distribution</span>
+segment_analysis = rfm.<span class="function">groupby</span>(<span class="string">'Segment'</span>).<span class="function">agg</span>({
+    <span class="string">'CustomerID'</span>: <span class="string">'count'</span>,
+    <span class="string">'Monetary'</span>: [<span class="string">'mean'</span>, <span class="string">'sum'</span>]
+}).<span class="function">round</span>(<span class="number">2</span>)
+
+<span class="function">print</span>(segment_analysis)</code>
+            </div>
+            
+            <div class="insider">
+                <p><strong>Business Value:</strong> Champions (top 10-15% of customers) typically generate 40-50% of revenue. Focus retention efforts here! At-Risk customers need immediate re-engagement campaigns.</p>
+            </div>
+            
+            <h3>SQL Version of RFM</h3>
+            <div class="code-box" data-lang="SQL">
+<code><span class="keyword">WITH</span> rfm_calc <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span>
+        CustomerID,
+        <span class="function">DATEDIFF</span>(day, <span class="function">MAX</span>(InvoiceDate), <span class="string">'2011-12-10'</span>) <span class="keyword">AS</span> Recency,
+        <span class="function">COUNT</span>(<span class="keyword">DISTINCT</span> InvoiceNo) <span class="keyword">AS</span> Frequency,
+        <span class="function">SUM</span>(Quantity * UnitPrice) <span class="keyword">AS</span> Monetary
+    <span class="keyword">FROM</span> clean_transactions
+    <span class="keyword">GROUP BY</span> CustomerID
+),
+rfm_scores <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span>
+        *,
+        <span class="function">NTILE</span>(<span class="number">5</span>) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> Recency <span class="keyword">DESC</span>) <span class="keyword">AS</span> R_Score,
+        <span class="function">NTILE</span>(<span class="number">5</span>) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> Frequency) <span class="keyword">AS</span> F_Score,
+        <span class="function">NTILE</span>(<span class="number">5</span>) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> Monetary) <span class="keyword">AS</span> M_Score
+    <span class="keyword">FROM</span> rfm_calc
+)
+<span class="keyword">SELECT</span>
+    *,
+    <span class="keyword">CASE</span>
+        <span class="keyword">WHEN</span> R_Score >= <span class="number">4</span> <span class="keyword">AND</span> F_Score >= <span class="number">4</span> <span class="keyword">AND</span> M_Score >= <span class="number">4</span> <span class="keyword">THEN</span> <span class="string">'Champions'</span>
+        <span class="keyword">WHEN</span> R_Score >= <span class="number">3</span> <span class="keyword">AND</span> F_Score >= <span class="number">3</span> <span class="keyword">AND</span> M_Score >= <span class="number">3</span> <span class="keyword">THEN</span> <span class="string">'Loyal'</span>
+        <span class="keyword">WHEN</span> R_Score <= <span class="number">2</span> <span class="keyword">AND</span> F_Score >= <span class="number">4</span> <span class="keyword">THEN</span> <span class="string">'At Risk'</span>
+        <span class="keyword">ELSE</span> <span class="string">'Others'</span>
+    <span class="keyword">END</span> <span class="keyword">AS</span> Segment
+<span class="keyword">FROM</span> rfm_scores;</code>
+            </div>
+        </div>
+        
+        <!-- Task 3: Sales Trend -->
+        <div class="section" id="task3">
+            <h2>5. Task 3: Sales Trend Analysis</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty easy">Easy</span></h4>
+                <p>Analyze sales patterns over time, by day of week, and by hour.</p>
+            </div>
+            
+            <div class="code-box" data-lang="Python">
+<code><span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+
+<span class="comment"># Monthly Sales Trend</span>
+monthly_sales = df_clean.<span class="function">groupby</span>(df_clean[<span class="string">'InvoiceDate'</span>].dt.<span class="function">to_period</span>(<span class="string">'M'</span>)).<span class="function">agg</span>({
+    <span class="string">'TotalAmount'</span>: <span class="string">'sum'</span>,
+    <span class="string">'InvoiceNo'</span>: <span class="string">'nunique'</span>,
+    <span class="string">'CustomerID'</span>: <span class="string">'nunique'</span>
+}).<span class="function">reset_index</span>()
+monthly_sales.columns = [<span class="string">'Month'</span>, <span class="string">'Revenue'</span>, <span class="string">'Orders'</span>, <span class="string">'Customers'</span>]
+
+<span class="comment"># Calculate Month-over-Month growth</span>
+monthly_sales[<span class="string">'Revenue_MoM'</span>] = monthly_sales[<span class="string">'Revenue'</span>].<span class="function">pct_change</span>() * <span class="number">100</span>
+
+<span class="comment"># Day of Week Analysis</span>
+dow_sales = df_clean.<span class="function">groupby</span>(<span class="string">'DayOfWeek'</span>)[<span class="string">'TotalAmount'</span>].<span class="function">sum</span>().<span class="function">reindex</span>([
+    <span class="string">'Monday'</span>, <span class="string">'Tuesday'</span>, <span class="string">'Wednesday'</span>, <span class="string">'Thursday'</span>, <span class="string">'Friday'</span>, <span class="string">'Saturday'</span>, <span class="string">'Sunday'</span>
+])
+
+<span class="comment"># Hourly Analysis</span>
+hourly_sales = df_clean.<span class="function">groupby</span>(<span class="string">'Hour'</span>)[<span class="string">'TotalAmount'</span>].<span class="function">sum</span>()
+
+<span class="function">print</span>(<span class="string">"Best Day:"</span>, dow_sales.<span class="function">idxmax</span>(), <span class="string">f"(£{dow_sales.max():,.0f})"</span>)
+<span class="function">print</span>(<span class="string">"Best Hour:"</span>, hourly_sales.<span class="function">idxmax</span>(), <span class="string">":00"</span>)</code>
+            </div>
+            
+            <div class="insider">
+                <p><strong>Pattern found:</strong> This dataset shows Thursday has highest sales, with peak hours 10-15. Saturday/Sunday have almost NO sales (B2B company!). This insight changes the marketing strategy completely.</p>
+            </div>
+            
+            <h3>Year-over-Year Growth (SQL)</h3>
+            <div class="code-box" data-lang="SQL">
+<code><span class="keyword">WITH</span> monthly_rev <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span>
+        <span class="function">DATE_TRUNC</span>(<span class="string">'month'</span>, InvoiceDate) <span class="keyword">AS</span> month,
+        <span class="function">SUM</span>(Quantity * UnitPrice) <span class="keyword">AS</span> revenue
+    <span class="keyword">FROM</span> clean_transactions
+    <span class="keyword">GROUP BY</span> <span class="number">1</span>
+)
+<span class="keyword">SELECT</span>
+    month,
+    revenue,
+    <span class="function">LAG</span>(revenue) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> month) <span class="keyword">AS</span> prev_month,
+    <span class="function">ROUND</span>((revenue - <span class="function">LAG</span>(revenue) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> month)) / 
+          <span class="function">LAG</span>(revenue) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> month) * <span class="number">100</span>, <span class="number">2</span>) <span class="keyword">AS</span> mom_growth
+<span class="keyword">FROM</span> monthly_rev
+<span class="keyword">ORDER BY</span> month;</code>
+            </div>
+        </div>
+        
+        <!-- Task 4: Product Analysis -->
+        <div class="section" id="task4">
+            <h2>6. Task 4: Product Performance Analysis</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Identify top products, analyze product categories, and find pareto distribution.</p>
+            </div>
+            
+            <div class="code-box" data-lang="Python">
+<code><span class="comment"># Top 20 Products by Revenue</span>
+product_perf = df_clean.<span class="function">groupby</span>([<span class="string">'StockCode'</span>, <span class="string">'Description'</span>]).<span class="function">agg</span>({
+    <span class="string">'TotalAmount'</span>: <span class="string">'sum'</span>,
+    <span class="string">'Quantity'</span>: <span class="string">'sum'</span>,
+    <span class="string">'InvoiceNo'</span>: <span class="string">'nunique'</span>
+}).<span class="function">reset_index</span>()
+product_perf.columns = [<span class="string">'StockCode'</span>, <span class="string">'Description'</span>, <span class="string">'Revenue'</span>, <span class="string">'UnitsSold'</span>, <span class="string">'Orders'</span>]
+product_perf = product_perf.<span class="function">sort_values</span>(<span class="string">'Revenue'</span>, ascending=<span class="keyword">False</span>)
+
+<span class="comment"># Pareto Analysis (80/20 rule)</span>
+product_perf[<span class="string">'CumulativeRevenue'</span>] = product_perf[<span class="string">'Revenue'</span>].<span class="function">cumsum</span>()
+product_perf[<span class="string">'CumulativePercent'</span>] = product_perf[<span class="string">'CumulativeRevenue'</span>] / product_perf[<span class="string">'Revenue'</span>].<span class="function">sum</span>() * <span class="number">100</span>
+
+<span class="comment"># How many products make 80% of revenue?</span>
+pareto_products = product_perf[product_perf[<span class="string">'CumulativePercent'</span>] <= <span class="number">80</span>].<span class="function">shape</span>[<span class="number">0</span>]
+total_products = product_perf.<span class="function">shape</span>[<span class="number">0</span>]
+
+<span class="function">print</span>(<span class="string">f"Top {pareto_products} products ({pareto_products/total_products*100:.1f}%) generate 80% of revenue!"</span>)
+<span class="comment"># Result: ~18% of products generate 80% of revenue</span></code>
+            </div>
+            
+            <div class="pro-tip">
+                <p><strong>Pareto Insight:</strong> Focus inventory management and marketing on these top 18% of products. Consider discontinuing bottom performers that have high holding costs.</p>
+            </div>
+        </div>
+        
+        <!-- Task 5: Market Basket -->
+        <div class="section" id="task5">
+            <h2>7. Task 5: Market Basket Analysis</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty hard">Hard</span></h4>
+                <p>Find products frequently bought together for cross-selling recommendations.</p>
+            </div>
+            
+            <div class="code-box" data-lang="Python">
+<code><span class="keyword">from</span> mlxtend.frequent_patterns <span class="keyword">import</span> apriori, association_rules
+<span class="keyword">from</span> mlxtend.preprocessing <span class="keyword">import</span> TransactionEncoder
+
+<span class="comment"># Create transaction baskets</span>
+basket = df_clean.<span class="function">groupby</span>([<span class="string">'InvoiceNo'</span>, <span class="string">'Description'</span>])[<span class="string">'Quantity'</span>].<span class="function">sum</span>().<span class="function">unstack</span>().<span class="function">reset_index</span>().<span class="function">fillna</span>(<span class="number">0</span>).<span class="function">set_index</span>(<span class="string">'InvoiceNo'</span>)
+
+<span class="comment"># Convert to binary (1 = purchased, 0 = not)</span>
+basket_binary = basket.<span class="function">applymap</span>(<span class="keyword">lambda</span> x: <span class="number">1</span> <span class="keyword">if</span> x > <span class="number">0</span> <span class="keyword">else</span> <span class="number">0</span>)
+
+<span class="comment"># Find frequent itemsets (min 5% support)</span>
+frequent_itemsets = <span class="function">apriori</span>(basket_binary, min_support=<span class="number">0.05</span>, use_colnames=<span class="keyword">True</span>)
+
+<span class="comment"># Generate association rules</span>
+rules = <span class="function">association_rules</span>(frequent_itemsets, metric=<span class="string">'lift'</span>, min_threshold=<span class="number">1.5</span>)
+rules = rules.<span class="function">sort_values</span>(<span class="string">'lift'</span>, ascending=<span class="keyword">False</span>)
+
+<span class="comment"># Top 10 product associations</span>
+<span class="function">print</span>(rules[[<span class="string">'antecedents'</span>, <span class="string">'consequents'</span>, <span class="string">'support'</span>, <span class="string">'confidence'</span>, <span class="string">'lift'</span>]].<span class="function">head</span>(<span class="number">10</span>))</code>
+            </div>
+            
+            <div class="insider">
+                <p><strong>Interpretation:</strong> Lift > 1 means products are bought together MORE than by chance. A lift of 3.5 means customers are 3.5x more likely to buy Product B if they buy Product A. Use this for "Customers also bought" recommendations!</p>
+            </div>
+            
+            <div class="warning">
+                <p><strong>Memory Warning:</strong> Market basket analysis creates a sparse matrix. For large datasets, use <code>sparse=True</code> parameter or sample your data. This dataset is manageable, but 1M+ transactions will crash your kernel.</p>
+            </div>
+        </div>
+        
+        <!-- Task 6: Dashboard -->
+        <div class="section" id="task6">
+            <h2>8. Task 6: Dashboard Creation</h2>
+            
+            <div class="task-box">
+                <h4>🎯 Objective <span class="difficulty medium">Medium</span></h4>
+                <p>Build an executive dashboard in Tableau or Power BI.</p>
+            </div>
+            
+            <h3>Dashboard Components</h3>
+            <ol>
+                <li><strong>KPI Cards:</strong> Total Revenue, Orders, Customers, AOV</li>
+                <li><strong>Revenue Trend:</strong> Line chart with MoM growth</li>
+                <li><strong>Top Products:</strong> Bar chart (Top 10)</li>
+                <li><strong>Geographic Map:</strong> Revenue by Country</li>
+                <li><strong>RFM Segments:</strong> Donut chart with customer distribution</li>
+                <li><strong>Day/Hour Heatmap:</strong> When do customers buy?</li>
+            </ol>
+            
+            <h3>Power BI DAX Measures</h3>
+            <div class="code-box" data-lang="DAX">
+<code><span class="comment">// Total Revenue</span>
+Total Revenue = <span class="function">SUM</span>( Sales[TotalAmount] )
+
+<span class="comment">// Average Order Value</span>
+AOV = <span class="function">DIVIDE</span>( [Total Revenue], <span class="function">DISTINCTCOUNT</span>( Sales[InvoiceNo] ) )
+
+<span class="comment">// Month-over-Month Growth</span>
+MoM Growth = 
+<span class="keyword">VAR</span> CurrentMonth = [Total Revenue]
+<span class="keyword">VAR</span> PrevMonth = <span class="function">CALCULATE</span>( [Total Revenue], <span class="function">DATEADD</span>( Calendar[Date], -<span class="number">1</span>, <span class="keyword">MONTH</span> ) )
+<span class="keyword">RETURN</span>
+<span class="function">DIVIDE</span>( CurrentMonth - PrevMonth, PrevMonth )
+
+<span class="comment">// Customer Retention Rate</span>
+Retention Rate = 
+<span class="function">DIVIDE</span>(
+    <span class="function">CALCULATE</span>( <span class="function">DISTINCTCOUNT</span>( Sales[CustomerID] ), <span class="function">FILTER</span>( Sales, Sales[OrderNumber] > <span class="number">1</span> ) ),
+    <span class="function">DISTINCTCOUNT</span>( Sales[CustomerID] )
+)</code>
+            </div>
+            
+            <h3>Tableau Calculated Fields</h3>
+            <div class="code-box" data-lang="Tableau">
+<code><span class="comment">// Running Total Revenue</span>
+<span class="function">RUNNING_SUM</span>(<span class="function">SUM</span>([TotalAmount]))
+
+<span class="comment">// Percent of Total</span>
+<span class="function">SUM</span>([TotalAmount]) / <span class="function">TOTAL</span>(<span class="function">SUM</span>([TotalAmount]))
+
+<span class="comment">// Customer Lifetime Value (LOD)</span>
+{ <span class="keyword">FIXED</span> [CustomerID] : <span class="function">SUM</span>([TotalAmount]) }
+
+<span class="comment">// New vs Returning</span>
+<span class="keyword">IF</span> { <span class="keyword">FIXED</span> [CustomerID] : <span class="function">MIN</span>([InvoiceDate]) } = [InvoiceDate]
+<span class="keyword">THEN</span> <span class="string">"New"</span> <span class="keyword">ELSE</span> <span class="string">"Returning"</span> <span class="keyword">END</span></code>
+            </div>
+        </div>
+        
+        <!-- Insights -->
+        <div class="section" id="insights">
+            <h2>9. Key Insights & Recommendations</h2>
+            
+            <h3>📊 Key Findings</h3>
+            <ol>
+                <li><strong>Customer Concentration:</strong> Top 20% of customers generate 70% of revenue</li>
+                <li><strong>Product Concentration:</strong> 18% of products drive 80% of sales (Pareto)</li>
+                <li><strong>Geographic Focus:</strong> UK accounts for 82% of transactions</li>
+                <li><strong>Timing:</strong> B2B pattern - weekday purchases, 10am-3pm peak</li>
+                <li><strong>At-Risk Segment:</strong> 15% of customers haven't purchased in 90+ days</li>
+            </ol>
+            
+            <h3>💡 Business Recommendations</h3>
+            <ol>
+                <li><strong>Champions Program:</strong> Create VIP tier for top 10% with exclusive benefits</li>
+                <li><strong>Win-Back Campaign:</strong> Email campaign for "At Risk" segment with 15% discount</li>
+                <li><strong>Cross-Sell:</strong> Implement product recommendations based on basket analysis</li>
+                <li><strong>Inventory:</strong> Focus stock on top 200 products, reduce long-tail inventory</li>
+                <li><strong>Expansion:</strong> Explore Germany & France markets (2nd/3rd largest)</li>
+            </ol>
+            
+            <div class="pro-tip">
+                <p><strong>Portfolio Tip:</strong> When presenting this project, lead with business impact: "Identified $1.2M revenue at risk from churning customers" is more impressive than "Did RFM analysis."</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

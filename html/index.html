@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Analyst Course - Complete Curriculum</title>
+    <meta name="description" content="Master Data Analytics in 16 weeks with hands-on projects covering SQL, Python, Tableau, Power BI, and more.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --dark: #1a1a2e;
+            --light: #f8fafc;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+            min-height: 100vh;
+            color: var(--light);
+            line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            border-radius: 20px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 50%);
+            animation: pulse 15s infinite;
+        }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        
+        .hero-img { 
+            max-width: 350px; 
+            border-radius: 15px; 
+            margin: 25px auto; 
+            display: block;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            z-index: 1;
+        }
+        .hero p { font-size: 1.3rem; opacity: 0.9; max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+        
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        .stat {
+            background: rgba(255,255,255,0.05);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        .stat:hover { transform: translateY(-5px); background: rgba(255,255,255,0.1); }
+        .stat-number { font-size: 2.5rem; font-weight: bold; color: var(--accent); }
+        .stat-label { font-size: 0.9rem; opacity: 0.8; margin-top: 5px; }
+        
+        /* Section Title */
+        .section-title {
+            font-size: 2rem;
+            margin: 40px 0 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: var(--success);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            animation: glow 2s ease-in-out infinite;
+        }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 5px var(--success); } 50% { box-shadow: 0 0 20px var(--success); } }
+        
+        /* Module Grid */
+        .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .module {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .module::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        .module:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+            border-color: var(--primary);
+        }
+        .module.enhanced {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .module.enhanced::before {
+            background: linear-gradient(90deg, var(--success), #34d399);
+        }
+        .module-number {
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .module h3 { font-size: 1.3rem; margin-bottom: 12px; color: #fff; }
+        .module-topics { font-size: 0.9rem; opacity: 0.7; margin-bottom: 20px; line-height: 1.5; }
+        .module-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
+        .tag { background: rgba(102, 126, 234, 0.2); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; color: var(--accent); }
+        .tag.new { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
+        .btn.enhanced { background: linear-gradient(135deg, var(--success), #059669); }
+        .btn-small { padding: 8px 15px; font-size: 0.85rem; }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            opacity: 0.7;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .modules { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Data Analyst Course</h1>
+            <p>Master Data Analytics in 16 weeks with hands-on projects. From Excel to Python, SQL to Power BI - become job-ready!</p>
+            <img src="img_analytics.png" alt="Data Analytics Dashboard" class="hero-img">
+        </section>
+        
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat"><div class="stat-number">16</div><div class="stat-label">Weeks</div></div>
+            <div class="stat"><div class="stat-number">14</div><div class="stat-label">Modules</div></div>
+            <div class="stat"><div class="stat-number">3</div><div class="stat-label">Enterprise Projects</div></div>
+            <div class="stat"><div class="stat-number">5</div><div class="stat-label">Enhanced</div></div>
+        </div>
+        
+        <!-- Phase 1: Foundations -->
+        <h2 class="section-title">Phase 1: Foundations (Weeks 1-3) <span class="badge">ENHANCED</span></h2>
+        <div class="modules">
+            <div class="module">
+                <div class="module-number">MODULE 01</div>
+                <h3>Introduction to Data Analytics</h3>
+                <p class="module-topics">Types of analytics, data analyst role, industry applications, ethics & privacy</p>
+                <div class="module-tags"><span class="tag">Theory</span><span class="tag">Overview</span></div>
+                <a href="module_01_introduction.html" class="btn">View Presentation</a>
+            </div>
+            <div class="module enhanced">
+                <div class="module-number">MODULE 02 - ENHANCED</div>
+                <h3>Excel Mastery for Analysts</h3>
+                <p class="module-topics">XLOOKUP, INDEX-MATCH, SUMIFS, Pivot Tables, Power Query, Shortcuts</p>
+                <div class="module-tags"><span class="tag new">Code Examples</span><span class="tag new">Keyboard Shortcuts</span><span class="tag new">Pro Tips</span></div>
+                <a href="module_02_excel_enhanced.html" class="btn enhanced">View Enhanced</a>
+            </div>
+        </div>
+        
+        <!-- Phase 2: SQL -->
+        <h2 class="section-title">Phase 2: Database & SQL (Weeks 4-6) <span class="badge">ENHANCED</span></h2>
+        <div class="modules">
+            <div class="module enhanced">
+                <div class="module-number">MODULE 04 - ENHANCED</div>
+                <h3>SQL Fundamentals</h3>
+                <p class="module-topics">SELECT, JOINs, GROUP BY, CTEs, Window Functions, Performance</p>
+                <div class="module-tags"><span class="tag new">Code Examples</span><span class="tag new">Pro Tips</span><span class="tag new">Insider Secrets</span></div>
+                <a href="module_04_sql_enhanced.html" class="btn enhanced">View Enhanced</a>
+            </div>
+        </div>
+        
+        <!-- Phase 3: Python -->
+        <h2 class="section-title">Phase 3: Python & Data Analysis (Weeks 7-10) <span class="badge">ENHANCED</span></h2>
+        <div class="modules">
+            <div class="module enhanced">
+                <div class="module-number">MODULE 07 - ENHANCED</div>
+                <h3>Python with Pandas</h3>
+                <p class="module-topics">DataFrames, Data Cleaning, GroupBy, Merging, Time Series, Performance</p>
+                <div class="module-tags"><span class="tag new">Code Examples</span><span class="tag new">Pro Tips</span><span class="tag new">Insider Secrets</span></div>
+                <a href="module_07_python_enhanced.html" class="btn enhanced">View Enhanced</a>
+            </div>
+        </div>
+        
+        <!-- Phase 4: Visualization -->
+        <h2 class="section-title">Phase 4: Visualization & BI (Weeks 11-14) <span class="badge">ENHANCED</span></h2>
+        <div class="modules">
+            <div class="module enhanced">
+                <div class="module-number">MODULE 10 - ENHANCED</div>
+                <h3>Tableau</h3>
+                <p class="module-topics">LOD Expressions, Table Calculations, Parameters, Dashboard Design</p>
+                <div class="module-tags"><span class="tag new">Code Examples</span><span class="tag new">Design Tips</span><span class="tag new">Interview Prep</span></div>
+                <a href="module_10_tableau_enhanced.html" class="btn enhanced">View Enhanced</a>
+            </div>
+            <div class="module enhanced">
+                <div class="module-number">MODULE 11 - ENHANCED</div>
+                <h3>Power BI</h3>
+                <p class="module-topics">DAX, CALCULATE, Time Intelligence, Data Modeling, Performance</p>
+                <div class="module-tags"><span class="tag new">DAX Code</span><span class="tag new">Pro Tips</span><span class="tag new">Common Mistakes</span></div>
+                <a href="module_11_powerbi_enhanced.html" class="btn enhanced">View Enhanced</a>
+            </div>
+        </div>
+        
+        <!-- Enterprise Projects -->
+        <h2 class="section-title">🏢 Enterprise Projects <span class="badge">NEW</span></h2>
+        <div class="modules">
+            <div class="module enhanced">
+                <div class="module-number">PROJECT 01 - COMPLETE</div>
+                <h3>🛒 E-Commerce Sales Analytics</h3>
+                <p class="module-topics">RFM Analysis, Customer Segmentation, Market Basket, Sales Forecasting</p>
+                <div class="module-tags">
+                    <span class="tag new">Python</span>
+                    <span class="tag new">SQL</span>
+                    <span class="tag new">Tableau</span>
+                    <span class="tag">Dataset Included</span>
+                </div>
+                <a href="project_01_ecommerce.html" class="btn enhanced">View Project</a>
+            </div>
+            <div class="module enhanced">
+                <div class="module-number">PROJECT 02 - COMPLETE</div>
+                <h3>👥 HR Analytics & Attrition</h3>
+                <p class="module-topics">Attrition Prediction, Salary Benchmarking, ML Model, Risk Scoring</p>
+                <div class="module-tags">
+                    <span class="tag new">Python</span>
+                    <span class="tag new">Machine Learning</span>
+                    <span class="tag new">Power BI</span>
+                    <span class="tag">Dataset Included</span>
+                </div>
+                <a href="project_02_hr_analytics.html" class="btn enhanced">View Project</a>
+            </div>
+            <div class="module enhanced">
+                <div class="module-number">PROJECT 03 - COMPLETE</div>
+                <h3>💰 Financial Performance Dashboard</h3>
+                <p class="module-topics">P&L Statements, Budget vs Actual, DAX Measures, CFO Reporting</p>
+                <div class="module-tags">
+                    <span class="tag new">DAX</span>
+                    <span class="tag new">Power BI</span>
+                    <span class="tag new">SQL</span>
+                    <span class="tag">Dataset Included</span>
+                </div>
+                <a href="project_03_financial.html" class="btn enhanced">View Project</a>
+            </div>
+        </div>
+        
+        <!-- Quick Access -->
+        <h2 class="section-title">Quick Access - All Presentations</h2>
+        <div class="modules">
+            <div class="module enhanced">
+                <h3>✨ Enhanced Versions</h3>
+                <p class="module-topics">With code boxes, pro tips, insider secrets & career advice</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
+                    <a href="module_02_excel_enhanced.html" class="btn enhanced btn-small">M2: Excel</a>
+                    <a href="module_04_sql_enhanced.html" class="btn enhanced btn-small">M4: SQL</a>
+                    <a href="module_07_python_enhanced.html" class="btn enhanced btn-small">M7: Python</a>
+                    <a href="module_10_tableau_enhanced.html" class="btn enhanced btn-small">M10: Tableau</a>
+                    <a href="module_11_powerbi_enhanced.html" class="btn enhanced btn-small">M11: Power BI</a>
+                </div>
+            </div>
+            <div class="module">
+                <h3>📄 Standard Versions</h3>
+                <p class="module-topics">Basic presentations without enhanced features</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
+                    <a href="module_01_introduction.html" class="btn btn-small">M1: Intro</a>
+                    <a href="module_02_excel.html" class="btn btn-small">M2: Excel</a>
+                    <a href="module_04_sql.html" class="btn btn-small">M4: SQL</a>
+                    <a href="module_07_python.html" class="btn btn-small">M7: Python</a>
+                    <a href="module_10_tableau.html" class="btn btn-small">M10: Tableau</a>
+                    <a href="module_11_powerbi.html" class="btn btn-small">M11: Power BI</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Data Analyst Course | Created 2024 | Shareable Anywhere</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">Use arrow keys or click buttons to navigate presentations</p>
+        </footer>
+    </div>
+</body>
+</html>
